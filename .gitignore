@@ -1,0 +1,18 @@
+# Dokumen rahasia lomba, arsip obrolan klinik, dan draf lama (jangan pernah dikirim ke GitHub)
+NDA_hackathon2026.pdf
+Klinik MAGMA Api Hackathon 2026.zip
+design_draft.md
+
+# Pengaturan rahasia lokal (hanya gunakan .env.example sebagai contoh)
+.env
+.env.*
+!.env.example
+
+# Paket terpasang, hasil bangun, catatan log, database lokal, dan berkas sistem
+node_modules/
+dist/
+*.log
+*.sqlite*
+*.db*
+.DS_Store
+Thumbs.db
