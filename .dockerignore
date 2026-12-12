@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.env
+NDA_hackathon2026.pdf
+Klinik MAGMA Api Hackathon 2026.zip
+design_draft.md
+concept_brief_magma_siaga.mp4
+*.log
