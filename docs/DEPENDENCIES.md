@@ -42,16 +42,17 @@ Disusun 13 Desember 2026 dari `package.json`, `package-lock.json`, dan berkas `p
 | Nama | Versi terpasang | Alasan | Sumber | Lisensi |
 |---|---|---|---|---|
 | glob | 15.0.3 | Menutup kerentanan pada dependensi turunan `workbox-build` | https://github.com/isaacs/node-glob | BlueOak-1.0.0 |
+| htmlparser2 | 10.1.0 | Versi 12 hanya berbentuk ESM sehingga fungsi Vercel tidak bisa memuat `sanitize-html` | https://github.com/fb55/htmlparser2 | MIT |
 
 ## 4. Dependensi turunan (transitif)
 
 Dihitung dari `package-lock.json` (pasangan nama dan versi unik). Daftar lengkapnya ada di `package-lock.json`.
 
-| Lisensi | Runtime (121 paket) | Pengembangan (436 paket) |
+| Lisensi | Runtime (121 paket) | Pengembangan (443 paket) |
 |---|---|---|
-| MIT | 101 | 401 |
+| MIT | 101 | 403 |
 | ISC | 10 | 11 |
-| BSD-2-Clause | 6 | 4 |
+| BSD-2-Clause | 6 | 9 |
 | BSD-3-Clause | 2 | 4 |
 | OFL-1.1 (fon) | 2 | 0 |
 | Apache-2.0 | 0 | 8 |
@@ -92,6 +93,7 @@ Setiap layar kebencanaan warga mencantumkan `Sumber: MAGMA Indonesia, PVMBG`, wa
 | Komponen | Kegunaan | Sumber | Lisensi atau ketentuan |
 |---|---|---|---|
 | Data peta OpenStreetMap | Peta dasar | https://www.openstreetmap.org/copyright | ODbL 1.0, atribusi "© kontributor OpenStreetMap" |
+| Vercel (paket Hobby) | Hosting demo daring | https://vercel.com | Ketentuan layanan Vercel; paket Hobby untuk pemakaian non-komersial |
 | Server tile `tile.openstreetmap.org` | Gambar peta dasar | https://operations.osmfoundation.org/policies/tiles/ | Kebijakan penggunaan tile OSMF |
 | Panduan kesiapsiagaan BNPB dan Permen ESDM 15/2011 | Dasar aturan Tas Siaga dan panduan tindakan | Lihat `RESEARCH_KESIAPSIAGAAN_PASCA_EVAKUASI.md` | Rujukan isi, bukan komponen perangkat lunak |
 

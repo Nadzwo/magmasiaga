@@ -4,7 +4,7 @@
 |---|---|
 | Tanggal | 13 Desember 2026 |
 | Lingkungan | Node.js 22.18.0, npm 10.9.3, Windows 11 |
-| Basis kode | Commit `e8214fe`; dipindai ulang setelah perbaikan temuan audit mutu |
+| Basis kode | Commit `638002d`; dipindai ulang setelah penimpaan `htmlparser2` untuk Vercel |
 
 ## 1. Perintah wajib (dependensi runtime)
 
@@ -44,12 +44,14 @@ found 0 vulnerabilities
 
 Commit `58507d7` memperbarui dependensi untuk menutup temuan `npm audit`: `vitest` dinaikkan ke versi 5 dan `glob` ditimpa ke versi 15.
 
+Commit `638002d` menimpa `htmlparser2` ke versi 10.1.0 agar fungsi Vercel bisa memuat `sanitize-html`. Pemindaian ulang tidak menemukan kerentanan.
+
 ## 4. Pemeriksaan pendukung pada hari yang sama
 
 | Perintah | Hasil |
 |---|---|
 | `npm run typecheck` | Lulus tanpa galat |
-| `npm test` | 91 tes lulus dari 4 berkas |
+| `npm test` | 97 tes lulus dari 6 berkas |
 | `npm run build` | Berhasil |
 
 ## 5. Batasan

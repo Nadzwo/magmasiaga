@@ -1,0 +1,11 @@
+# Jangan unggah rahasia dan berkas internal saat menjalankan vercel deploy
+.env
+.env.*
+NDA_hackathon2026.pdf
+Klinik MAGMA Api Hackathon 2026.zip
+anti-slop
+.claude
+design_draft.md
+concept_brief_magma_siaga.mp4
+*.log
+/dist

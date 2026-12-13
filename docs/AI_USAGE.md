@@ -23,6 +23,8 @@ Bukti: baris `Co-authored-by: Claude` pada pesan commit.
 | `ebb7ff7` | Pembedaan "gagal memuat data" dari "tidak ada kejadian" |
 | `861bd66` | Desain ulang tampilan di `client/` |
 | `e8214fe` | Perbaikan temuan audit mutu: mode offline, penandaan simulasi, aksesibilitas, halaman posko, dan copy, beserta ujinya |
+| `becb9d2` | Adaptor pemasangan Vercel (`api/index.ts`, `vercel.json`) beserta ujinya |
+| `638002d` | Perbaikan fungsi `/api` yang gagal di Vercel |
 
 Selain commit di atas, pada 13 Desember 2026 Claude juga membantu:
 

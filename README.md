@@ -2,8 +2,8 @@
 
 Pendamping kesiapsiagaan keluarga berbasis lokasi rumah dan data resmi MAGMA Indonesia (PVMBG) untuk menghadapi empat bencana geologi: gunung api, tanah longsor (gerakan tanah), gempa bumi, dan tsunami.
 
-* Status: aplikasi sudah dibangun (Tahap 0 sampai 3). Audit dependensi dan dokumen kelengkapan selesai. Pemasangan daring (HTTPS) dan video demo belum selesai.
-* Demo daring (HTTPS): belum dipasang. Tautan diisi di sini setelah pemasangan.
+* Status: aplikasi sudah dibangun (Tahap 0 sampai 3). Audit dependensi, dokumen kelengkapan, dan pemasangan daring (HTTPS) selesai. Video demo belum selesai.
+* Demo daring (HTTPS): https://sigana-gamma.vercel.app
 * Kompetisi: MAGMA API Hackathon 2026, tema *Geological Disaster Resilience*
 * Batas pengumpulan karya: **13 Desember 2026, pukul 23:59 WIB**
 
@@ -94,6 +94,15 @@ npm run audit
 
 ### 5. Pemasangan daring (HTTPS)
 
+Demo dipasang di Vercel (paket Hobby), region Singapura.
+
+* Berkas statis dilayani Vercel; rute `/api/*` dijalankan sebagai satu fungsi ([api/index.ts](./api/index.ts)). Pengaturannya ada di [vercel.json](./vercel.json).
+* Pasang ulang dengan `npx vercel@latest deploy --prod`. [.vercelignore](./.vercelignore) mencegah `.env` dan berkas internal ikut terunggah.
+* Di Vercel, isi **hanya** `MAGMA_ACCESS_TOKEN` sebagai *environment variable* (Production), lalu pasang ulang. Jangan isi App ID atau Secret Key: fungsi ini sengaja tidak login, karena setiap instance baru akan memakai jatah 1x login per jam.
+* Cache dan pembatas laju disimpan di memori tiap instance, jadi tidak dibagi antar-instance.
+
+Di server biasa (bukan Vercel):
+
 * Perintah build: `npm ci --include=dev && npm run build`. Perintah jalan: `npm start`. Tersedia juga [Dockerfile](./Dockerfile).
 * Isi `MAGMA_ACCESS_TOKEN` (atau `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY`) sebagai *environment variable* rahasia di penyedia hosting. Jangan mengunggah berkas `.env`.
 * `PORT` dibaca dari *environment variable* (bawaan 3000).
@@ -137,7 +146,7 @@ Rincian rancangan tiap berkas ada di bagian Rencana Implementasi Rinci pada [doc
 * **Tahap 1, kontrak data, mesin aturan, dan kode QR di `shared/` (selesai):** tipe data bersama, aturan Tas Siaga 3 × 24 jam dan aksi 60 detik berbasis BNPB/Permen ESDM 15/2011, kode teks QR `SIG1|...` (maksimal 250 karakter), 3 lokasi contoh, 1 skenario simulasi fiktif, dan uji otomatis.
 * **Tahap 2, server perantara MAGMA di `server/` (selesai):** pengelola tiket masuk (`MAGMA_ACCESS_TOKEN` utama, cadangan login tunggal berjeda 65 menit), penyimpanan sementara di memori server (10 menit untuk kabar, 6 jam untuk lokasi), penyaring HTML (`sanitize-html`), validasi dan pembulatan koordinat 3 desimal, rute `/api/health`, `/api/hazards/summary`, `/api/hazards/location`, `helmet` CSP, SPA fallback, dan uji tiruan.
 * **Tahap 3, tampilan warga, Mode Darurat, dan `/posko` di `client/` (selesai):** peta Leaflet dengan OpenStreetMap dan WMS MAGMA, profil keluarga lokal (`localStorage`), daftar Tas Siaga, Kartu Darurat Keluarga, Mode Darurat tanpa internet, halaman `/posko` (tempel atau pindai kode, contoh kartu, hapus per kartu, cegah hitung ganda), serta sakelar simulasi fiktif dan uji tanpa internet.
-* **Tahap 4, pemasangan daring, audit, dan kelengkapan lomba (sebagian):** petunjuk instalasi, `docs/DEPENDENCIES.md`, `docs/SECURITY_SCAN.md`, `docs/AI_USAGE.md`, dan naskah `docs/DEMO_SCRIPT.md` sudah ada. Pemasangan di server HTTPS dan rekaman video demo 90 detik belum.
+* **Tahap 4, pemasangan daring, audit, dan kelengkapan lomba (sebagian):** petunjuk instalasi, `docs/DEPENDENCIES.md`, `docs/SECURITY_SCAN.md`, `docs/AI_USAGE.md`, dan naskah `docs/DEMO_SCRIPT.md` sudah ada. Aplikasi sudah dipasang di HTTPS (Vercel). Rekaman video demo 90 detik belum.
 
 ---
 

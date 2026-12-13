@@ -38,6 +38,13 @@ describe('deploy Vercel', () => {
     expect(out).toBe('Gunung');
   });
 
+  it('berkas rahasia tidak ikut terunggah saat deploy dari folder proyek', () => {
+    const lines = fs.readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8').split(/\r?\n/);
+    for (const p of ['.env', '.env.*', 'NDA_hackathon2026.pdf', 'Klinik MAGMA Api Hackathon 2026.zip', 'anti-slop', '.claude']) {
+      expect(lines, p).toContain(p);
+    }
+  });
+
   it('fungsi /api menjawab dan tidak pernah login, walau App ID dan Secret Key ada', async () => {
     const outbound: string[] = [];
     vi.stubEnv('MAGMA_ACCESS_TOKEN', '');
