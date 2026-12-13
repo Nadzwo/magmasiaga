@@ -235,6 +235,7 @@ describe('cache & cadangan isStale', () => {
     const snap = await c.getLocationSnapshot(-0.38, 100.473);
     expect(snap.myLocation.failed).toBe(true);
     expect(snap.feedMeta.isStale).toBe(true);
+    expect(snap.failedFeeds).toEqual(['volcano', 'earthquake', 'groundMovement']);
     expect(JSON.stringify(snap)).not.toMatch(/\baman\b/i);
   });
 });
@@ -244,11 +245,22 @@ describe('cache & cadangan isStale', () => {
 // ---------------------------------------------------------------------------
 
 describe('getLocationSnapshot', () => {
+  it('tanpa token: my-location publik tetap jalan, tiga feed ber-token ditandai gagal', async () => {
+    const { fetchImpl } = makeFakeFetch();
+    const c = new MagmaClient({ fetchImpl }); // no token, no app id/secret
+    const snap = await c.getLocationSnapshot(-0.38, 100.473);
+    expect(snap.myLocation.failed).toBe(false);
+    expect(snap.myLocation.volcano).not.toBeNull();
+    expect(snap.nearestVolcano).toBeNull();
+    expect(snap.failedFeeds).toEqual(['volcano', 'earthquake', 'groundMovement']);
+  });
+
   it('menggabungkan my-location + gunung api <=30 km + kejadian <=150 km', async () => {
     const { fetchImpl } = makeFakeFetch();
     const c = new MagmaClient({ fetchImpl, accessToken: 'tok' });
     const snap = await c.getLocationSnapshot(-0.38, 100.473);
     expect(snap.mode).toBe('live');
+    expect(snap.failedFeeds).toEqual([]);
     expect(snap.location.provinsi).toBe('Sumatera Barat');
     expect(snap.myLocation.failed).toBe(false);
     expect(snap.myLocation.groundMovement).toBeNull();

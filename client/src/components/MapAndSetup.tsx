@@ -123,6 +123,10 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
   }
 
   const rows = snapshot ? hazardRows(snapshot.myLocation) : null;
+  const failed = new Set(snapshot?.failedFeeds ?? []);
+  const failedText = (what: string) => (
+    <p className="error">Gagal memuat data {what} dari MAGMA — belum bisa dipastikan. Coba Perbarui, atau cek kanal resmi.</p>
+  );
 
   return (
     <section className="tab" aria-labelledby="tab1-title">
@@ -201,6 +205,8 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
                   {snapshot.nearestVolcano.recommendation && <p className="reco">Rekomendasi PVMBG: {snapshot.nearestVolcano.recommendation}</p>}
                   {snapshot.nearestVolcano.updatedAtWib && <p className="muted">Laporan: {snapshot.nearestVolcano.updatedAtWib}</p>}
                 </>
+              ) : failed.has('volcano') ? (
+                failedText('status gunung api')
               ) : (
                 <p className="muted">Tidak ada gunung api terpantau dalam 30 km dari daftar MAGMA.</p>
               )}
@@ -220,6 +226,8 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
                   {snapshot.nearestEarthquake.recommendation && <p className="reco">Rekomendasi PVMBG: {snapshot.nearestEarthquake.recommendation}</p>}
                   <p className="muted">{snapshot.nearestEarthquake.updatedAtWib}</p>
                 </>
+              ) : failed.has('earthquake') ? (
+                failedText('kajian gempa')
               ) : (
                 <p className="muted">Tidak ada kajian gempa terbaru dalam 150 km.</p>
               )}
@@ -240,6 +248,8 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
                     <a href={snapshot.nearestGroundMovement.url} target="_blank" rel="noopener noreferrer">Baca laporan resmi di MAGMA</a>
                   )}
                 </>
+              ) : failed.has('groundMovement') ? (
+                failedText('laporan gerakan tanah')
               ) : (
                 <p className="muted">Tidak ada laporan gerakan tanah terbaru dalam 150 km.</p>
               )}

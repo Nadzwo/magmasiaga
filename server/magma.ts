@@ -10,6 +10,7 @@
 import sanitizeHtml from 'sanitize-html';
 import type {
   EarthquakeFact,
+  EventFeed,
   GroundMovementFact,
   MyLocationFacts,
   NearestEarthquake,
@@ -608,8 +609,14 @@ export class MagmaClient {
 
     const meta = combineMeta([loc, v, e, g], this.now());
 
+    const failedFeeds: EventFeed[] = [];
+    if (v.status === 'rejected') failedFeeds.push('volcano');
+    if (e.status === 'rejected') failedFeeds.push('earthquake');
+    if (g.status === 'rejected') failedFeeds.push('groundMovement');
+
     return {
       mode: 'live',
+      failedFeeds,
       location: {
         lat,
         lng,

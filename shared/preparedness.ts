@@ -86,8 +86,17 @@ export interface FeedMeta {
   isOlderThan30m: boolean;
 }
 
+export type EventFeed = 'volcano' | 'earthquake' | 'groundMovement';
+
 export interface OfficialHazardSnapshot {
   mode: HazardMode;
+  /**
+   * Feeds that could not be fetched (no token, MAGMA down, timeout). A null
+   * nearest* value only means "nothing nearby" when its feed is NOT listed
+   * here — otherwise the UI must say the check failed, never imply safety.
+   * Optional so snapshots saved by older builds still load.
+   */
+  failedFeeds?: EventFeed[];
   location: {
     lat: number;
     lng: number;
