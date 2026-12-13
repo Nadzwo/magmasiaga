@@ -23,5 +23,8 @@ Claude outputs/
 # Berkas lokal Vercel CLI
 .vercel
 
-# Catatan audit internal (jangan pernah dikirim ke GitHub)
+# Catatan audit internal dan paket kerja lokal (jangan pernah dikirim ke GitHub)
 anti-slop/
+.claude/
+video-demo/
+submission-package/

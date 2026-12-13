@@ -4,7 +4,7 @@
 |---|---|
 | Tanggal | 13 Desember 2026 |
 | Lingkungan | Node.js 22.18.0, npm 10.9.3, Windows 11 |
-| Basis kode | Commit `638002d`; dipindai ulang setelah penimpaan `htmlparser2` untuk Vercel |
+| Basis kode | Commit `67119a7`; dipindai ulang setelah seluruh perbaikan akhir dan penimpaan `htmlparser2` untuk Vercel |
 
 ## 1. Perintah wajib (dependensi runtime)
 
@@ -51,7 +51,7 @@ Commit `638002d` menimpa `htmlparser2` ke versi 10.1.0 agar fungsi Vercel bisa m
 | Perintah | Hasil |
 |---|---|
 | `npm run typecheck` | Lulus tanpa galat |
-| `npm test` | 97 tes lulus dari 6 berkas |
+| `npm test` | 100 tes lulus dari 6 berkas |
 | `npm run build` | Berhasil |
 
 ## 5. Batasan

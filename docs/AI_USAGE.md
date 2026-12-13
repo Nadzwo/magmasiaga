@@ -23,8 +23,11 @@ Bukti: baris `Co-authored-by: Claude` pada pesan commit.
 | `ebb7ff7` | Pembedaan "gagal memuat data" dari "tidak ada kejadian" |
 | `861bd66` | Desain ulang tampilan di `client/` |
 | `e8214fe` | Perbaikan temuan audit mutu: mode offline, penandaan simulasi, aksesibilitas, halaman posko, dan copy, beserta ujinya |
+| `bd71a1d` | Perbaikan peta abu-abu saat service worker aktif beserta ujinya |
 | `becb9d2` | Adaptor pemasangan Vercel (`api/index.ts`, `vercel.json`) beserta ujinya |
 | `638002d` | Perbaikan fungsi `/api` yang gagal di Vercel |
+| `1448a84` | Pencatatan demo daring dan pencegahan unggah berkas rahasia ke Vercel |
+| `67119a7` | Pencegahan pemotongan teks resmi MAGMA di tengah kata beserta ujinya |
 
 Selain commit di atas, pada 13 Desember 2026 Claude juga membantu:
 
@@ -40,6 +43,7 @@ Selain commit di atas, pada 13 Desember 2026 Claude juga membantu:
 
 - `concept_brief_magma_siaga.mp4`: dibuat dengan bantuan AI melalui Antigravity untuk mempermudah pemahaman konsep tim lewat visualisasi. Berkas ini bukan bagian dari aplikasi yang dijalankan dan bukan video demo final lomba.
 - `client/public/icon-192.png` dan `client/public/icon-512.png`: ikon aplikasi PWA yang ditambahkan pada commit `6ea1a3b` saat implementasi Tahap 3 yang dibantu Claude.
+- Video demo 90 detik (tidak disimpan di repositori): direkam otomatis dari aplikasi yang sudah daring dengan bantuan Claude, mengikuti `docs/DEMO_SCRIPT.md`. Suara narasi dibuat dengan *text-to-speech* Windows (Microsoft Andika) dan digabung memakai ffmpeg.
 
 ## 5. Peninjauan dan pengujian oleh tim
 

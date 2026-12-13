@@ -2,7 +2,7 @@
 
 Pendamping kesiapsiagaan keluarga berbasis lokasi rumah dan data resmi MAGMA Indonesia (PVMBG) untuk menghadapi empat bencana geologi: gunung api, tanah longsor (gerakan tanah), gempa bumi, dan tsunami.
 
-* Status: aplikasi sudah dibangun (Tahap 0 sampai 3). Audit dependensi, dokumen kelengkapan, dan pemasangan daring (HTTPS) selesai. Video demo belum selesai.
+* Status: aplikasi sudah dibangun dan dipasang daring (Tahap 0 sampai 4 selesai, termasuk audit dependensi, dokumen kelengkapan, demo HTTPS, dan rekaman video demo 90 detik).
 * Demo daring (HTTPS): https://sigana-gamma.vercel.app
 * Kompetisi: MAGMA API Hackathon 2026, tema *Geological Disaster Resilience*
 * Batas pengumpulan karya: **13 Desember 2026, pukul 23:59 WIB**
@@ -146,7 +146,7 @@ Rincian rancangan tiap berkas ada di bagian Rencana Implementasi Rinci pada [doc
 * **Tahap 1, kontrak data, mesin aturan, dan kode QR di `shared/` (selesai):** tipe data bersama, aturan Tas Siaga 3 × 24 jam dan aksi 60 detik berbasis BNPB/Permen ESDM 15/2011, kode teks QR `SIG1|...` (maksimal 250 karakter), 3 lokasi contoh, 1 skenario simulasi fiktif, dan uji otomatis.
 * **Tahap 2, server perantara MAGMA di `server/` (selesai):** pengelola tiket masuk (`MAGMA_ACCESS_TOKEN` utama, cadangan login tunggal berjeda 65 menit), penyimpanan sementara di memori server (10 menit untuk kabar, 6 jam untuk lokasi), penyaring HTML (`sanitize-html`), validasi dan pembulatan koordinat 3 desimal, rute `/api/health`, `/api/hazards/summary`, `/api/hazards/location`, `helmet` CSP, SPA fallback, dan uji tiruan.
 * **Tahap 3, tampilan warga, Mode Darurat, dan `/posko` di `client/` (selesai):** peta Leaflet dengan OpenStreetMap dan WMS MAGMA, profil keluarga lokal (`localStorage`), daftar Tas Siaga, Kartu Darurat Keluarga, Mode Darurat tanpa internet, halaman `/posko` (tempel atau pindai kode, contoh kartu, hapus per kartu, cegah hitung ganda), serta sakelar simulasi fiktif dan uji tanpa internet.
-* **Tahap 4, pemasangan daring, audit, dan kelengkapan lomba (sebagian):** petunjuk instalasi, `docs/DEPENDENCIES.md`, `docs/SECURITY_SCAN.md`, `docs/AI_USAGE.md`, dan naskah `docs/DEMO_SCRIPT.md` sudah ada. Aplikasi sudah dipasang di HTTPS (Vercel). Rekaman video demo 90 detik belum.
+* **Tahap 4, pemasangan daring, audit, dan kelengkapan lomba (selesai):** petunjuk instalasi, `docs/DEPENDENCIES.md`, `docs/SECURITY_SCAN.md`, `docs/AI_USAGE.md`, dan naskah `docs/DEMO_SCRIPT.md` sudah lengkap. Aplikasi sudah dipasang di HTTPS (Vercel) dan video demo 90 detik sudah direkam.
 
 ---
 
