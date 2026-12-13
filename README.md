@@ -123,7 +123,7 @@ Seluruh kebutuhan fungsional, aturan lomba, struktur berkas, kontrak data, dan p
 
 1. [docs/designs/kesiapsiagaan-keluarga-magma.md](./docs/designs/kesiapsiagaan-keluarga-magma.md): dokumen rancangan utama (status: disetujui). Berisi arsitektur `React 19 + Vite 6 + TypeScript 5 + Node.js 22 + Express 4` (tanpa SQLite), pemisahan 3 lapisan data, kontrak rute `/api/*`, struktur data baku (`OfficialHazardSnapshot`, `FamilyProfile`, `TriageQrPayload`), tabel aturan pasti BNPB × MAGMA, daftar pustaka dan versi, serta rencana pengerjaan Tahap 0–4.
 2. [docs/MAGMA_API_REFERENCE.md](./docs/MAGMA_API_REFERENCE.md): panduan layanan MAGMA Open API V2, berisi alamat endpoint yang dipakai SIGANA, kolom data balasan, penanganan nilai `null`, batas kuota (1x login/jam, 60/menit, 5.000/hari), dan pengaturan wajib peta WMS.
-3. [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md): aturan teknis lomba, klarifikasi panitia saat klinik 10 Desember 2026, dan bobot penilaian juri.
+3. [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md): aturan teknis lomba dan bobot penilaian juri.
 4. [RESEARCH_KESIAPSIAGAAN_PASCA_EVAKUASI.md](./RESEARCH_KESIAPSIAGAAN_PASCA_EVAKUASI.md): bukti kasus nyata (Semeru, Cianjur, Palu, Lewotobi, Marapi), rujukan *Buku Saku BNPB*, *Permen ESDM 15/2011*, dan batas klaim kesehatan.
 5. [.env.example](./.env.example): contoh berkas pengaturan rahasia server perantara.
 

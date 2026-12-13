@@ -255,7 +255,7 @@ SIGANA dibangun sebagai **Satu Proyek Utuh Berbasis TypeScript** (`React 19 + Vi
 ## Sumber Pendukung & Rencana Pengembangan Lanjutan
 
 *   **Sumber Pendukung Proyek:**
-    - [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) — konteks lomba, klarifikasi klinik 10 Desember 2026, dan bobot penilaian.
+    - [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) — konteks lomba dan bobot penilaian.
     - [RESEARCH_KESIAPSIAGAAN_PASCA_EVAKUASI.md](../../RESEARCH_KESIAPSIAGAAN_PASCA_EVAKUASI.md) — bukti lapangan Semeru/Cianjur/Palu/Lewotobi/Marapi, rujukan Buku Saku BNPB, dan Permen ESDM 15/2011.
     - Peraturan dan Ketentuan serta Ketentuan Teknis dan Keamanan MAGMA API Hackathon 2026 (`Peraturan_MAGMA_API_Hack_2026.docx.txt`).
     - [MAGMA_API_REFERENCE.md](../MAGMA_API_REFERENCE.md) — ringkasan layanan, kolom data, tipe respons, dan batas kuota resmi MAGMA Open API V2 untuk kebutuhan pembangunan SIGANA.
