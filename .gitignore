@@ -20,5 +20,8 @@ Thumbs.db
 # Screenshots saved by the Claude app (not part of the project)
 Claude outputs/
 
+# Berkas lokal Vercel CLI
+.vercel
+
 # Catatan audit internal (jangan pernah dikirim ke GitHub)
 anti-slop/

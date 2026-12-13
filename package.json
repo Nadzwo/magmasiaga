@@ -4,6 +4,9 @@
   "private": true,
   "description": "Siaga Bencana (SIGANA) - Pendamping kesiapsiagaan keluarga berbasis data resmi MAGMA Indonesia (PVMBG). MAGMA API Hackathon 2026.",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
