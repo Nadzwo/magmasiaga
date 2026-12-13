@@ -40,14 +40,15 @@ export default defineConfig({
           'Pendamping kesiapsiagaan keluarga berbasis data resmi MAGMA Indonesia (PVMBG).',
         start_url: '/',
         display: 'standalone',
-        background_color: '#0b1220',
-        theme_color: '#0b1220',
+        background_color: '#000000',
+        theme_color: '#ff5f00',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'], // fonts must work offline
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [

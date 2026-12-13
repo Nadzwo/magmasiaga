@@ -100,7 +100,7 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
     markerRef.current?.remove();
     markerRef.current = null;
     if (!home) return;
-    markerRef.current = L.circleMarker([home.lat, home.lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#e11d48', fillOpacity: 1 })
+    markerRef.current = L.circleMarker([home.lat, home.lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#3a1df2', fillOpacity: 1 })
       .bindTooltip('Rumah saya')
       .addTo(map);
     map.setView([home.lat, home.lng], Math.max(map.getZoom(), 11));
@@ -130,7 +130,7 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
 
   return (
     <section className="tab" aria-labelledby="tab1-title">
-      <h2 id="tab1-title">1. Tandai Rumah & Cek Kerawanan</h2>
+      <h2 id="tab1-title">Tandai rumah, cek kerawanan</h2>
       <p className="hint">Ketuk lokasi rumah di peta, pakai GPS, atau pilih contoh. Titik dibulatkan ±110 m dan tidak disimpan di server.</p>
 
       <div className="row wrap">

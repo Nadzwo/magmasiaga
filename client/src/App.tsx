@@ -5,8 +5,7 @@ import { MapAndSetup } from './components/MapAndSetup';
 import { PreparednessTab } from './components/PreparednessTab';
 import { EmergencyOverlay } from './components/EmergencyOverlay';
 import { PoskoPage } from './components/PoskoPage';
-
-type Tab = 'peta' | 'siaga' | 'kartu';
+import { BottomNav, Hero, VolcanoStatus, type Tab } from './components/Chrome';
 
 function usePath() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -101,32 +100,11 @@ export function App() {
 
   return (
     <main className="app">
-      <header className="topbar">
-        <div>
-          <h1>SIGANA</h1>
-          <p className="tagline">Siaga Bencana keluarga · data resmi MAGMA Indonesia</p>
-        </div>
-        <button type="button" className="btn btn--ghost btn--light btn--small no-print" onClick={() => navigate('/posko')}>Posko</button>
-      </header>
+      <Hero tagline="Siaga bencana untuk keluargamu">
+        {household.home && <p className="hero__home">Rumah: {household.home.label}</p>}
+      </Hero>
 
-      <button type="button" className="sos no-print" onClick={() => setEmergency(true)}>
-        🚨 MODE DARURAT
-        <small>1 ketuk · tetap jalan tanpa internet</small>
-      </button>
-
-      <nav className="tabs no-print" aria-label="Menu utama">
-        {(
-          [
-            ['peta', '1. Peta'],
-            ['siaga', '2. Tas Siaga'],
-            ['kartu', '3. Kartu'],
-          ] as Array<[Tab, string]>
-        ).map(([id, label]) => (
-          <button key={id} type="button" className={`tabs__btn ${tab === id ? 'tabs__btn--on' : ''}`} aria-current={tab === id} onClick={() => setTab(id)}>
-            {label}
-          </button>
-        ))}
-      </nav>
+      {tab === 'peta' && snapshot && <VolcanoStatus snapshot={snapshot} offline={offline} />}
 
       {tab === 'peta' && (
         <MapAndSetup
@@ -166,6 +144,16 @@ export function App() {
       <footer className="footer">
         Sumber data kebencanaan: MAGMA Indonesia, PVMBG. SIGANA bukan kanal peringatan resmi PVMBG. Peta dasar © kontributor OpenStreetMap.
       </footer>
+
+      <BottomNav
+        tab={tab}
+        onTab={(t) => {
+          setTab(t);
+          window.scrollTo(0, 0);
+        }}
+        onEmergency={() => setEmergency(true)}
+        onPosko={() => navigate('/posko')}
+      />
 
       {emergency && <EmergencyOverlay snapshot={snapshot} profile={household.profile} cardId={household.cardId} offline={offline} onClose={() => setEmergency(false)} />}
     </main>

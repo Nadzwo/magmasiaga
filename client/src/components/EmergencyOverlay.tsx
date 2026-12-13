@@ -1,5 +1,5 @@
 // Mode Darurat — one tap, works fully offline (data from localStorage only).
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
   ACTION_GUIDES,
   buildChecklist,
@@ -62,7 +62,7 @@ export function EmergencyOverlay({ snapshot, profile, cardId, offline, onClose }
   return (
     <div className="emergency" role="dialog" aria-modal="true" aria-labelledby="em-title">
       <div className="emergency__top">
-        <h2 id="em-title">🚨 MODE DARURAT</h2>
+        <h2 id="em-title">Mode darurat</h2>
         <button type="button" className="btn btn--ghost btn--light" onClick={onClose}>Tutup</button>
       </div>
 
@@ -74,10 +74,12 @@ export function EmergencyOverlay({ snapshot, profile, cardId, offline, onClose }
         ))}
       </div>
 
-      <div className="emergency__card">
+      <div className="emergency__card emergency__card--main">
         <div className="row between">
           <h3>{guide.title}</h3>
-          <span className="timer" aria-live="off">{seconds}s</span>
+          <span className="timer" aria-live="off" style={{ '--p': `${(seconds / 60) * 100}%` } as CSSProperties}>
+            <b>{seconds}</b>
+          </span>
         </div>
         <ol className="steps">
           {guide.steps.map((s) => (

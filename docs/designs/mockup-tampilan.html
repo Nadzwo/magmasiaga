@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGANA — mockup tampilan baru (contoh, bukan data nyata)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--oranye:#ff5f00;--kuning:#ffe500;--hitam:#000;--kertas:#fff6ec;--wah:#3a1df2;--wah-ink:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d4cf;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--hitam);padding:20px}
+h1,h2,h3,.d{font-family:Archivo,system-ui,sans-serif;font-stretch:118%;font-weight:900;line-height:1.05}
+header.top{max-width:1180px;margin:0 auto 20px}
+header.top h1{font-size:26px}
+.picker{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.picker button{font:700 15px 'Atkinson Hyperlegible',sans-serif;display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #000;border-radius:999px;padding:8px 16px;cursor:pointer}
+.picker button[aria-pressed=true]{background:#000;color:#fff}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000}
+.phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+figure figcaption{font-weight:700;margin-bottom:8px}
+.phone{width:360px;height:740px;border-radius:38px;border:9px solid #000;background:var(--kertas);overflow:hidden;display:flex;flex-direction:column}
+.screen{flex:1;overflow-y:auto}
+.screen::-webkit-scrollbar{display:none}
+
+/* hero: oranye + garis kontur gunung */
+.hero{background:var(--oranye);position:relative;overflow:hidden;padding:18px 18px 62px}
+.hero svg.kontur{position:absolute;right:-70px;top:-60px;width:300px;height:300px;fill:none;stroke:#000;stroke-width:1.6;opacity:.28}
+.hero>*:not(svg){position:relative}
+.brand{font-size:40px;letter-spacing:-.02em;font-stretch:125%}
+.hero p{font-size:14px;font-weight:700;margin-top:2px}
+.lokasi{margin-top:14px;display:inline-flex;gap:8px;align-items:center;background:#000;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px}
+.lokasi i{width:9px;height:9px;border-radius:50%;background:var(--kuning)}
+
+.status{margin:-44px 14px 0;position:relative;background:#000;color:#fff;border-radius:22px;padding:16px}
+.status small{display:block;font-size:12px;opacity:.75}
+.status h2{font-size:22px;margin:4px 0 12px}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.meter span{height:12px;border-radius:3px;background:#333}
+.meter .on1{background:#2fbf5b}.meter .on2{background:var(--kuning)}
+.lvl{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}
+.lvl b{color:var(--kuning);font-size:16px}
+
+.pad{padding:14px}
+.chips{display:flex;gap:6px;overflow:hidden;margin-bottom:10px}
+.chips span{white-space:nowrap;border:2px solid #000;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;background:#fff}
+.chips span.on{background:var(--wah);color:var(--wah-ink);border-color:var(--wah)}
+.peta{height:170px;border-radius:18px;background:#e7eadf;position:relative;overflow:hidden;border:2px solid #000}
+.peta svg{width:100%;height:100%}
+.pin{position:absolute;left:52%;top:46%;width:18px;height:18px;border-radius:50%;background:var(--wah);border:3px solid #fff;box-shadow:0 0 0 8px color-mix(in srgb,var(--wah) 28%,transparent)}
+.fakta{margin-top:12px;background:#fff;border-radius:18px;overflow:hidden}
+.fakta div{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #eadfd3;align-items:stretch}
+.fakta em{width:6px;border-radius:3px;background:#d8cfc6;flex:none}
+.fakta .ada em{background:var(--oranye)}
+.fakta b{display:block;font-size:14px}.fakta span{font-size:13px;color:#4a403a}
+.sumber{font-size:11.5px;color:#4a403a;margin-top:12px;line-height:1.45}
+
+nav{background:#000;display:grid;grid-template-columns:1fr 1fr 92px 1fr 1fr;align-items:center;height:74px;flex:none;color:#fff;font-size:11.5px;text-align:center;position:relative}
+nav div{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.7}
+nav div svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+nav div.on{opacity:1;color:var(--kuning);font-weight:700}
+nav .sos{opacity:1;width:74px;height:74px;margin:-30px auto 0;border-radius:50%;background:var(--kuning);color:#000;border:6px solid #000;justify-content:center;gap:0;font-size:10px;font-weight:700}
+nav .sos b{font:900 18px Archivo,sans-serif;font-stretch:118%}
+
+/* darurat */
+.phone.gelap{background:#000;color:#fff}
+.strip{height:14px;background:repeating-linear-gradient(-45deg,var(--kuning) 0 14px,#000 14px 28px)}
+.em-head{padding:16px;display:flex;justify-content:space-between;align-items:start}
+.em-head h2{font-size:34px;color:var(--kuning)}
+.tutup{border:2px solid #fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.pilih{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+.pilih span{border:2px solid #555;border-radius:14px;padding:16px 8px;text-align:center;font-weight:700;font-size:16px}
+.pilih span.on{background:var(--oranye);border-color:var(--oranye);color:#000}
+.aksi{margin:14px 16px;background:#fff;color:#000;border-radius:22px;padding:16px}
+.aksi .t{display:flex;justify-content:space-between;align-items:center}
+.timer{width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--oranye) 0 70%,#eee 0);display:grid;place-items:center}
+.timer b{width:48px;height:48px;background:#fff;border-radius:50%;display:grid;place-items:center;font:900 18px Archivo,sans-serif}
+.aksi ol{list-style:none;counter-reset:n;margin-top:10px}
+.aksi li{counter-increment:n;display:flex;gap:12px;padding:10px 0;font-size:17px;border-top:1px solid #eee}
+.aksi li::before{content:counter(n);font:900 22px Archivo,sans-serif;color:var(--oranye);width:18px;flex:none}
+
+/* tas */
+.tas-head{background:var(--wah);color:var(--wah-ink);padding:20px 18px 24px;border-radius:0 0 30px 30px}
+.tas-head h2{font-size:30px}
+.angka{display:flex;align-items:end;gap:10px;margin-top:14px}
+.angka b{font:900 62px/.85 Archivo,sans-serif;font-stretch:125%}
+.bar{height:12px;border-radius:99px;background:#0004;margin-top:12px;overflow:hidden}
+.bar i{display:block;width:44%;height:100%;background:var(--kuning)}
+.item{background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;margin-bottom:8px}
+.cek{width:26px;height:26px;border-radius:8px;border:2px solid #000;flex:none;display:grid;place-items:center;font-weight:700}
+.item.ok .cek{background:var(--kuning)}
+.item b{display:block;font-size:15px}.item span{font-size:12.5px;color:#4a403a}
+
+/* kartu */
+.kartu{background:var(--oranye);border-radius:20px;padding:16px;margin-top:14px}
+.kartu h3{font-size:18px}
+.kartu .isi{display:flex;gap:12px;margin-top:12px;align-items:center}
+.qr{width:108px;height:108px;border-radius:10px;border:8px solid #fff;background:conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/16px 16px;flex:none}
+.kartu dl{font-size:13px;line-height:1.5}
+.kartu dt{font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>SIGANA — arah desain baru</h1>
+  <p>Oranye, hitam, dan kuning mengikuti referensimu. Pilih satu warna "wah" untuk melihat bedanya. Semua isi di bawah adalah contoh fiktif.</p>
+  <div class="picker">
+    <button aria-pressed="true" data-c="#3a1df2" data-i="#fff"><span class="dot" style="background:#3a1df2"></span>Biru listrik</button>
+    <button aria-pressed="false" data-c="#d6006c" data-i="#fff"><span class="dot" style="background:#d6006c"></span>Magenta magma</button>
+    <button aria-pressed="false" data-c="#00e0c6" data-i="#000"><span class="dot" style="background:#00e0c6"></span>Toska neon</button>
+  </div>
+</header>
+
+<main class="phones">
+<figure><figcaption>Peta (beranda)</figcaption>
+<div class="phone">
+  <div class="screen">
+    <div class="hero">
+      <svg class="kontur" viewBox="0 0 300 300" aria-hidden="true">
+        <path d="M150 122c16-4 34 8 32 26s-22 30-38 22-22-44 6-48z"/>
+        <path d="M148 100c34-8 62 16 60 46s-42 56-72 42-38-80 12-88z"/>
+        <path d="M146 76c52-12 94 24 90 70s-62 84-108 62-56-118 18-132z"/>
+        <path d="M144 50c72-16 130 34 124 96s-88 114-148 84-76-162 24-180z"/>
+        <path d="M142 22c94-20 168 44 160 124s-112 146-192 108-98-210 32-232z"/>
+      </svg>
+      <div class="brand d">SIGANA</div>
+      <p>Siaga bencana untuk keluargamu</p>
+      <div class="lokasi"><i></i>Rumah: Desa Contoh</div>
+    </div>
+    <div class="status">
+      <small>Gunung Contoh (simulasi latihan, fiktif), 8 km dari rumah</small>
+      <h2>Waspada</h2>
+      <div class="meter"><span class="on1"></span><span class="on2"></span><span></span><span></span></div>
+      <div class="lvl"><b>Level II</b><span>dari Level I–IV</span></div>
+    </div>
+    <div class="pad">
+      <div class="chips"><span class="on">Gunung api</span><span>Gerakan tanah</span><span>Gempa</span><span>Tsunami</span></div>
+      <div class="peta">
+        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M0 130Q70 100 120 120T240 90t80 6V170H0z" fill="#bcd8e8"/>
+          <path d="M60 20q70-20 110 30t-30 70-90-10-20-60z" fill="#ff5f00" opacity=".35"/>
+          <path d="M90 36q40-10 62 18t-18 42-50-6-8-38z" fill="#ff5f00" opacity=".55"/>
+          <path d="M0 60Q90 50 150 90t170-40" stroke="#fff" stroke-width="5" fill="none"/>
+        </svg>
+        <div class="pin"></div>
+      </div>
+      <div class="fakta">
+        <div class="ada"><em></em><p><b>Gunung api</b><span>KRB II (contoh)</span></p></div>
+        <div class="ada"><em></em><p><b>Gerakan tanah</b><span>Zona kerentanan menengah (contoh)</span></p></div>
+        <div><em></em><p><b>Tsunami</b><span>Tidak termasuk zona terpetakan — bukan jaminan bebas bahaya</span></p></div>
+      </div>
+      <p class="sumber">Sumber: <b>MAGMA Indonesia, PVMBG</b>. SIGANA bukan kanal peringatan resmi PVMBG. Data pada mockup ini fiktif.</p>
+    </div>
+  </div>
+  <nav></nav>
+</div></figure>
+
+<figure><figcaption>Mode Darurat</figcaption>
+<div class="phone gelap">
+  <div class="strip"></div>
+  <div class="screen">
+    <div class="em-head"><h2>Mode<br>darurat</h2><span class="tutup">Tutup</span></div>
+    <div class="pilih"><span class="on">Gunung api</span><span>Gempa</span><span>Tsunami</span><span>Longsor</span></div>
+    <div class="aksi">
+      <div class="t"><h3>Lakukan sekarang</h3><div class="timer"><b>42</b></div></div>
+      <ol>
+        <li>Pakai masker dan pelindung mata.</li>
+        <li>Ambil tas siaga dan obat rutin.</li>
+        <li>Jauhi lembah dan aliran sungai.</li>
+        <li>Ikuti arahan BPBD menuju titik kumpul.</li>
+      </ol>
+    </div>
+    <p class="sumber" style="color:#bbb;padding:0 16px 16px">Langkah contoh untuk mockup. Sumber: MAGMA Indonesia, PVMBG. Bukan kanal peringatan resmi.</p>
+  </div>
+</div></figure>
+
+<figure><figcaption>Tas Siaga dan Kartu</figcaption>
+<div class="phone">
+  <div class="screen">
+    <div class="tas-head">
+      <h2>Tas siaga<br>3 × 24 jam</h2>
+      <div class="angka"><b>4</b><span>dari 9 barang sudah siap</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="pad">
+      <div class="item ok"><div class="cek">✓</div><p><b>Obat rutin</b><span>Karena ada catatan obat keluarga</span></p></div>
+      <div class="item ok"><div class="cek">✓</div><p><b>Map dokumen penting</b><span>KTP, KK, akta</span></p></div>
+      <div class="item"><div class="cek"></div><p><b>Masker dan kacamata</b><span>Karena rumah di kawasan rawan gunung api</span></p></div>
+      <div class="kartu">
+        <h3>Kartu darurat keluarga</h3>
+        <div class="isi">
+          <div class="qr"></div>
+          <dl><dt>5 jiwa</dt><dd>2 lansia, 1 balita</dd><dt>Titik kumpul</dt><dd>Balai desa (contoh)</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav></nav>
+</div></figure>
+</main>
+
+<script>
+const ic={Peta:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',Tas:'<path d="M5 8h14v12H5zM9 8V5h6v3M9 13h6"/>',Kartu:'<path d="M3 5h18v14H3zM7 9h4v4H7zM14 10h4M14 14h4"/>',Posko:'<path d="M3 20L12 4l9 16zM10 20v-5h4v5"/>'};
+const item=(n,on)=>`<div class="${on?'on':''}"><svg viewBox="0 0 24 24">${ic[n]}</svg>${n}</div>`;
+document.querySelectorAll('nav').forEach((el,i)=>{const a=i?'Tas':'Peta';el.innerHTML=item('Peta',a==='Peta')+item('Tas',a==='Tas')+'<div class="sos"><b>SOS</b>darurat</div>'+item('Kartu')+item('Posko')});
+document.querySelectorAll('.picker button').forEach(b=>b.onclick=()=>{
+  document.documentElement.style.setProperty('--wah',b.dataset.c);
+  document.documentElement.style.setProperty('--wah-ink',b.dataset.i);
+  document.querySelectorAll('.picker button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+</script>
+</body>
+</html>

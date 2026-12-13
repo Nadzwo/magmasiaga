@@ -2,6 +2,7 @@
 // data stays in this device's localStorage only.
 import { useEffect, useRef, useState } from 'react';
 import { emptyFamilyProfile, packTriageQr, parseTriageQr } from '../../../shared/preparedness';
+import { Hero } from './Chrome';
 import { addPoskoCard, loadPosko, newCardId, poskoTotals, savePosko, type PoskoState } from '../store/localStore';
 
 interface DetectedBarcode {
@@ -111,10 +112,9 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="app">
-      <header className="topbar">
-        <h1>SIGANA · Posko</h1>
-        <button type="button" className="btn btn--ghost btn--light" onClick={onBack}>← Halaman warga</button>
-      </header>
+      <Hero tagline="Posko: rekap kebutuhan keluarga">
+        <button type="button" className="btn btn--ghost hero__action" onClick={onBack}>Kembali ke halaman warga</button>
+      </Hero>
 
       <section className="tab">
         <h2>Catat Kartu Darurat Keluarga</h2>

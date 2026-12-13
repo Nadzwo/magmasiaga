@@ -130,7 +130,7 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
   if (view === 'kartu') {
     return (
       <section className="tab" aria-labelledby="tab3-title">
-        <h2 id="tab3-title">3. Kartu Darurat Keluarga</h2>
+        <h2 id="tab3-title">Kartu Darurat Keluarga</h2>
         <label className="switch">
           <input type="checkbox" checked={profile.includeMedicalInQr} onChange={(e) => set('includeMedicalInQr', e.target.checked)} />
           Sertakan catatan obat & alergi di kartu (data kesehatan — aktifkan hanya bila setuju dibaca petugas)
@@ -147,8 +147,20 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
 
   return (
     <section className="tab" aria-labelledby="tab2-title">
-      <h2 id="tab2-title">2. Profil Keluarga & Tas Siaga 3 × 24 Jam</h2>
-      <p className="hint">Tersimpan hanya di HP ini — tidak dikirim ke server.</p>
+      <div className="bag-head">
+        <h2 id="tab2-title">Tas Siaga 3 × 24 jam</h2>
+        {items ? (
+          <>
+            <p className="bag-head__count">
+              <b>{done}</b> dari {items.length} barang sudah siap
+            </p>
+            <progress max={items.length} value={done} aria-label="Kesiapan Tas Siaga" />
+          </>
+        ) : (
+          <p>Tandai lokasi rumah agar daftar barang bisa disusun.</p>
+        )}
+      </div>
+      <p className="hint">Profil keluarga tersimpan hanya di HP ini, tidak dikirim ke server.</p>
 
       <fieldset className="card">
         <legend>Anggota keluarga</legend>
@@ -206,12 +218,9 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
       </fieldset>
 
       {!items ? (
-        <p className="card">Tandai lokasi rumah di Tab 1 dulu agar daftar Tas Siaga menyesuaikan kerawanan resmi MAGMA di sekitar rumah.</p>
+        <p className="card">Tandai lokasi rumah di menu Peta dulu agar daftar Tas Siaga menyesuaikan kerawanan resmi MAGMA di sekitar rumah.</p>
       ) : (
         <>
-          <h3>
-            Tas Siaga — {done}/{items.length} siap
-          </h3>
           <div className="card">
             <h4>⚡ Ambil cepat (&lt; 60 detik)</h4>
             <Checklist items={quick} checkedIds={checkedIds} onToggle={onToggleItem} />
