@@ -50,7 +50,8 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
     const map = L.map(mapEl.current, { center: [-2.5, 118], zoom: 5, minZoom: 4, maxZoom: 16 });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Single host, as now recommended by the OSM tile usage policy.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; kontributor OpenStreetMap',
       maxZoom: 19,
       updateWhenIdle: true,

@@ -303,6 +303,9 @@ describe('rute Express', () => {
     expect(res.headers.get('content-security-policy')).toContain("default-src 'self'");
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(res.headers.get('x-powered-by')).toBeNull();
+    // OSM tiles are refused without a Referer — must not be "no-referrer".
+    expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(res.headers.get('content-security-policy')).toContain('https://tile.openstreetmap.org');
     const body = await res.json();
     expect(body.nearestVolcano.code).toBe('MAR');
   });

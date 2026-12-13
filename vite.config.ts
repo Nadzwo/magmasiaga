@@ -64,7 +64,7 @@ export default defineConfig({
           },
           {
             // OpenStreetMap basemap tiles: never bulk-cached offline.
-            urlPattern: /^https:\/\/[a-z]\.tile\.openstreetmap\.org\/.*/,
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
             handler: 'NetworkOnly',
           },
         ],

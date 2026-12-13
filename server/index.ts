@@ -49,7 +49,7 @@ export function createApp({ magma, clientDir, rateLimitPerMinute = 30 }: AppOpti
           'script-src': ["'self'"],
           // Leaflet positions tiles/markers with inline styles.
           'style-src': ["'self'", "'unsafe-inline'"],
-          'img-src': ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org', 'https://vsi.esdm.go.id'],
+          'img-src': ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://vsi.esdm.go.id'],
           'connect-src': ["'self'"],
           'worker-src': ["'self'"],
           'manifest-src': ["'self'"],
@@ -58,6 +58,10 @@ export function createApp({ magma, clientDir, rateLimitPerMinute = 30 }: AppOpti
         },
       },
       crossOriginEmbedderPolicy: false, // OSM/WMS tiles are cross-origin images
+      // OpenStreetMap's tile usage policy blocks tile requests that carry no
+      // Referer. Helmet's default ("no-referrer") made the basemap blank.
+      // This sends only the origin (e.g. https://sigana.example) cross-site.
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     }),
   );
 
