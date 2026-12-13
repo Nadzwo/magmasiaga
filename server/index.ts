@@ -50,7 +50,8 @@ export function createApp({ magma, clientDir, rateLimitPerMinute = 30 }: AppOpti
           // Leaflet positions tiles/markers with inline styles.
           'style-src': ["'self'", "'unsafe-inline'"],
           'img-src': ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://vsi.esdm.go.id'],
-          'connect-src': ["'self'"],
+          // Map hosts are here as a fallback in case a service worker fetches them.
+          'connect-src': ["'self'", 'https://tile.openstreetmap.org', 'https://vsi.esdm.go.id'],
           'worker-src': ["'self'"],
           'manifest-src': ["'self'"],
           'object-src': ["'none'"],
