@@ -1,6 +1,7 @@
 // Vercel deployment: static files come from the CDN, /api/* from one function (api/index.ts).
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import type { Express } from 'express';
 import { MagmaClient } from '../server/magma';
@@ -27,6 +28,16 @@ afterEach(() => {
 });
 
 describe('deploy Vercel', () => {
+  it('paket server bisa dimuat tanpa require(esm), seperti pemuat fungsi Vercel', () => {
+    const script =
+      "import s from 'sanitize-html'; process.stdout.write(s('<b>Gunung</b><script>x</script>', { allowedTags: [], allowedAttributes: {} }))";
+    const out = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', script], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    expect(out).toBe('Gunung');
+  });
+
   it('fungsi /api menjawab dan tidak pernah login, walau App ID dan Secret Key ada', async () => {
     const outbound: string[] = [];
     vi.stubEnv('MAGMA_ACCESS_TOKEN', '');
