@@ -24,6 +24,7 @@ interface Props {
   snapshot: OfficialHazardSnapshot | null;
   loading: boolean;
   error: string | null;
+  pendingLabel: string | null;
   offline: boolean;
   onSelectHome: (home: HomeLocation) => void;
   onRefresh: () => void;
@@ -34,7 +35,23 @@ function legendUrl(layer: string) {
   return `${WMS_URL}?${qs.toString()}`;
 }
 
-export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectHome, onRefresh }: Props) {
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Keyed by layer, so a failure on one layer never hides the legend of the next one. */
+function Legend({ layer }: { layer: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="legend-box">
+      {failed ? (
+        <p className="muted small">Legenda lapisan ini gagal dimuat.</p>
+      ) : (
+        <img className="legend" src={legendUrl(layer)} alt="Legenda lapisan peta MAGMA" loading="lazy" onError={() => setFailed(true)} />
+      )}
+    </div>
+  );
+}
+
+export function MapAndSetup({ home, snapshot, loading, error, pendingLabel, offline, onSelectHome, onRefresh }: Props) {
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.CircleMarker | null>(null);
@@ -49,7 +66,16 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
   // Create the map once.
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    const map = L.map(mapEl.current, { center: [-2.5, 118], zoom: 5, minZoom: 4, maxZoom: 16 });
+    const animate = !reducedMotion();
+    const map = L.map(mapEl.current, {
+      center: [-2.5, 118],
+      zoom: 5,
+      minZoom: 4,
+      maxZoom: 16,
+      zoomAnimation: animate,
+      fadeAnimation: animate,
+      markerZoomAnimation: animate,
+    });
     // Single host, as now recommended by the OSM tile usage policy.
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; kontributor OpenStreetMap',
@@ -103,7 +129,7 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
     markerRef.current = L.circleMarker([home.lat, home.lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#3a1df2', fillOpacity: 1 })
       .bindTooltip('Rumah saya')
       .addTo(map);
-    map.setView([home.lat, home.lng], Math.max(map.getZoom(), 11));
+    map.setView([home.lat, home.lng], Math.max(map.getZoom(), 11), { animate: !reducedMotion() });
   }, [home]);
 
   function useGps() {
@@ -122,21 +148,24 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
     );
   }
 
-  const rows = snapshot ? hazardRows(snapshot.myLocation) : null;
+  const sim = snapshot?.mode === 'simulation';
+  const rows = snapshot ? hazardRows(snapshot.myLocation, sim) : null;
+  // Fictional drill text must never be labelled as coming from PVMBG.
+  const recoLabel = sim ? 'Catatan simulasi (fiktif)' : 'Rekomendasi PVMBG';
   const failed = new Set(snapshot?.failedFeeds ?? []);
   const failedText = (what: string) => (
-    <p className="error">Gagal memuat data {what} dari MAGMA — belum bisa dipastikan. Coba Perbarui, atau cek kanal resmi.</p>
+    <p className="error">Gagal memuat data {what} dari MAGMA, jadi belum bisa dipastikan. Coba Perbarui, atau cek kanal resmi.</p>
   );
 
   return (
     <section className="tab" aria-labelledby="tab1-title">
       <h2 id="tab1-title">Tandai rumah, cek kerawanan</h2>
-      <p className="hint">Ketuk lokasi rumah di peta, pakai GPS, atau pilih contoh. Titik dibulatkan ±110 m dan tidak disimpan di server.</p>
+      <p className="hint">Ketuk lokasi rumah di peta, pakai GPS, atau pilih contoh. Titik dibulatkan sekitar 110 m sebelum dikirim, dan server hanya menyimpannya sementara di memori.</p>
 
       <div className="row wrap">
-        <button type="button" className="btn" onClick={useGps}>📍 Pakai GPS</button>
+        <button type="button" className="btn btn--place" onClick={useGps}>Pakai GPS</button>
         {REFERENCE_LOCATIONS.map((r) => (
-          <button key={r.id} type="button" className="btn btn--ghost" onClick={() => onSelectHome({ lat: r.lat, lng: r.lng, label: r.label })}>
+          <button key={r.id} type="button" className="btn btn--ghost btn--place" onClick={() => onSelectHome({ lat: r.lat, lng: r.lng, label: r.label })}>
             {r.label}
           </button>
         ))}
@@ -158,9 +187,7 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
         <div ref={mapEl} className="map" aria-label="Peta lokasi rumah" />
         {(offline || tilesFailed) && <div className="map-overlay">Peta butuh internet. Mode Darurat & Kartu tetap bisa dipakai.</div>}
       </div>
-      {layer !== 'none' && !offline && (
-        <img className="legend" src={legendUrl(layer)} alt="Legenda lapisan peta MAGMA" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-      )}
+      {layer !== 'none' && !offline && <Legend key={layer} layer={layer} />}
 
       {home && (
         <div className="card">
@@ -176,13 +203,15 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
               {loading ? 'Memuat…' : 'Perbarui'}
             </button>
           </div>
-          {error && <p className="error" role="alert">{error}</p>}
         </div>
       )}
+      {pendingLabel && <p className="hint" role="status">Mengambil data untuk {pendingLabel}…</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       {snapshot && rows && (
         <>
-          <h3>Fakta resmi di titik rumah (MAGMA my-location)</h3>
+          <h3>{sim ? 'Simulasi latihan (data fiktif)' : 'Fakta resmi di titik rumah (MAGMA Indonesia)'}</h3>
+          {!sim && <p className="hint">KRB adalah zona bahaya pada peta. Ini berbeda dari status aktivitas gunung api (Level I-IV).</p>}
           <ul className="facts">
             {rows.map((r) => (
               <li key={r.key} className={r.mapped ? 'fact fact--mapped' : 'fact'}>
@@ -192,27 +221,28 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
             ))}
           </ul>
 
-          <h3>Kejadian & status resmi terdekat</h3>
+          <h3>{sim ? 'Catatan simulasi (fiktif)' : 'Kejadian & status resmi terdekat'}</h3>
           <div className="grid">
             <div className="card">
-              <h4>Gunung api ≤ 30 km</h4>
+              <h4>Gunung api dalam 30 km</h4>
               {snapshot.nearestVolcano ? (
                 <>
                   <p>
                     <strong>{snapshot.nearestVolcano.name}</strong> · {snapshot.nearestVolcano.distanceKm} km
                   </p>
                   <p className={`status status--${snapshot.nearestVolcano.statusLevel}`}>{snapshot.nearestVolcano.statusLabel}</p>
-                  {snapshot.nearestVolcano.recommendation && <p className="reco">Rekomendasi PVMBG: {snapshot.nearestVolcano.recommendation}</p>}
-                  {snapshot.nearestVolcano.updatedAtWib && <p className="muted">Laporan: {snapshot.nearestVolcano.updatedAtWib}</p>}
+                  {snapshot.nearestVolcano.recommendation && <p className="reco">{recoLabel}: {snapshot.nearestVolcano.recommendation}</p>}
+                  {!sim && snapshot.nearestVolcano.updatedAtWib && <p className="muted">Laporan: {snapshot.nearestVolcano.updatedAtWib}</p>}
                 </>
               ) : failed.has('volcano') ? (
                 failedText('status gunung api')
               ) : (
                 <p className="muted">Tidak ada gunung api terpantau dalam 30 km dari daftar MAGMA.</p>
               )}
+              {!sim && <p className="muted small">Abu vulkanik dapat menjangkau lebih dari 30 km.</p>}
             </div>
             <div className="card">
-              <h4>Kajian gempa ≤ 150 km</h4>
+              <h4>Kajian gempa dalam 150 km</h4>
               {snapshot.nearestEarthquake ? (
                 <>
                   <p><strong>{snapshot.nearestEarthquake.title}</strong></p>
@@ -223,17 +253,25 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
                   <p className={snapshot.nearestEarthquake.tsunamiPotential ? 'status status--4' : 'muted'}>
                     {snapshot.nearestEarthquake.tsunamiPotential ? 'Kajian MAGMA: berpotensi tsunami' : 'Kajian MAGMA: tidak berpotensi tsunami'}
                   </p>
-                  {snapshot.nearestEarthquake.recommendation && <p className="reco">Rekomendasi PVMBG: {snapshot.nearestEarthquake.recommendation}</p>}
+                  {snapshot.nearestEarthquake.recommendation && <p className="reco">{recoLabel}: {snapshot.nearestEarthquake.recommendation}</p>}
                   <p className="muted">{snapshot.nearestEarthquake.updatedAtWib}</p>
                 </>
+              ) : sim ? (
+                <p className="muted">Tidak disimulasikan.</p>
               ) : failed.has('earthquake') ? (
                 failedText('kajian gempa')
               ) : (
-                <p className="muted">Tidak ada kajian gempa terbaru dalam 150 km.</p>
+                <p className="muted">Tidak ada kajian gempa terbaru dari PVMBG dalam 150 km.</p>
+              )}
+              {!sim && (
+                <>
+                  <p className="muted small">Berisi kajian PVMBG, bukan semua gempa.</p>
+                  <a href="https://www.bmkg.go.id" target="_blank" rel="noopener noreferrer">Cek gempa terkini di BMKG</a>
+                </>
               )}
             </div>
             <div className="card">
-              <h4>Laporan gerakan tanah ≤ 150 km</h4>
+              <h4>Laporan gerakan tanah dalam 150 km</h4>
               {snapshot.nearestGroundMovement ? (
                 <>
                   <p><strong>{snapshot.nearestGroundMovement.title}</strong> · {snapshot.nearestGroundMovement.distanceKm} km</p>
@@ -248,6 +286,8 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
                     <a href={snapshot.nearestGroundMovement.url} target="_blank" rel="noopener noreferrer">Baca laporan resmi di MAGMA</a>
                   )}
                 </>
+              ) : sim ? (
+                <p className="muted">Tidak disimulasikan.</p>
               ) : failed.has('groundMovement') ? (
                 failedText('laporan gerakan tanah')
               ) : (
@@ -258,7 +298,7 @@ export function MapAndSetup({ home, snapshot, loading, error, offline, onSelectH
         </>
       )}
 
-      <AttributionStrip snapshot={snapshot} offline={offline} />
+      <AttributionStrip snapshot={snapshot} />
     </section>
   );
 }

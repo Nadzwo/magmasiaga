@@ -108,6 +108,8 @@ export interface OfficialHazardSnapshot {
   nearestEarthquake: NearestEarthquake | null;
   nearestGroundMovement: NearestGroundMovement | null;
   feedMeta: FeedMeta;
+  /** Set by the client when the response arrives; ages saved data on the device. */
+  receivedAt?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -172,43 +174,43 @@ export interface ActionGuide60s {
 export const ACTION_GUIDES: Record<HazardType, ActionGuide60s> = {
   gempa: {
     hazardType: 'gempa',
-    title: 'Gempa Bumi — Aksi 60 Detik',
+    title: 'Gempa Bumi: Aksi 60 Detik',
     steps: [
-      'Lindungi kepala & leher, berlindung di bawah meja kokoh atau jauh dari kaca/benda jatuh.',
-      'Tunggu sampai guncangan benar-benar berhenti sebelum bergerak.',
-      'Setelah aman, keluar membawa Tas Siaga menuju titik kumpul keluarga.',
+      'Lindungi kepala dan leher. Berlindung di bawah meja kokoh, jauhi kaca dan benda yang bisa jatuh.',
+      'Tunggu guncangan benar-benar berhenti sebelum bergerak.',
+      'Saat guncangan berhenti, keluar membawa Tas Siaga menuju titik kumpul keluarga.',
     ],
-    officialNote: 'Ikuti arahan resmi BPBD/Pemda setempat setelah guncangan berhenti.',
+    officialNote: 'Ikuti arahan resmi BPBD atau Pemda setempat setelah guncangan berhenti.',
   },
   tsunami: {
     hazardType: 'tsunami',
-    title: 'Potensi Tsunami — Aksi 60 Detik',
+    title: 'Potensi Tsunami: Aksi 60 Detik',
     steps: [
-      'Jika merasakan gempa kuat/lama di pesisir, jangan menunggu sirene atau pengumuman.',
-      'Segera bergerak ke tempat yang lebih tinggi atau menjauh dari garis pantai.',
-      'Bawa Tas Siaga ringan bila memungkinkan, tapi utamakan kecepatan berlari.',
+      'Jika merasakan gempa kuat atau lama di pesisir, jangan menunggu sirene atau pengumuman.',
+      'Segera ke tempat yang lebih tinggi atau menjauh dari pantai.',
+      'Bawa Tas Siaga ringan bila sempat, tapi utamakan kecepatan.',
     ],
-    officialNote: 'Sumber: MAGMA Indonesia, PVMBG. Ikuti arahan evakuasi resmi BPBD/Pemda.',
+    officialNote: 'Sumber: MAGMA Indonesia, PVMBG. Ikuti arahan evakuasi resmi BPBD atau Pemda.',
   },
   gunung_api: {
     hazardType: 'gunung_api',
-    title: 'Gunung Api — Aksi 60 Detik',
+    title: 'Gunung Api: Aksi 60 Detik',
     steps: [
-      'Gunakan masker/penutup hidung & kacamata pelindung dari abu vulkanik.',
+      'Pakai masker dan kacamata pelindung dari abu vulkanik.',
       'Tutup pintu, jendela, dan ventilasi rumah dari abu.',
-      'Pantau status resmi PVMBG secara berkala dan ikuti perintah evakuasi BPBD/Pemda.',
+      'Pantau status resmi PVMBG dan ikuti perintah evakuasi BPBD atau Pemda.',
     ],
-    officialNote: 'Status & rekomendasi resmi mengikuti data MAGMA Indonesia, PVMBG — bukan prediksi aplikasi ini.',
+    officialNote: 'Status dan rekomendasi resmi mengikuti data MAGMA Indonesia, PVMBG, bukan prediksi aplikasi ini.',
   },
   longsor: {
     hazardType: 'longsor',
-    title: 'Gerakan Tanah / Longsor — Aksi 60 Detik',
+    title: 'Longsor (Gerakan Tanah): Aksi 60 Detik',
     steps: [
-      'Segera menjauh dari lereng curam atau aliran sungai saat hujan lebat.',
-      'Waspadai tanda retakan tanah baru, air keruh, atau suara gemuruh dari arah bukit.',
-      'Bergerak ke tempat yang lebih datar dan stabil, jauh dari tebing.',
+      'Saat hujan lebat, segera menjauh dari lereng curam dan aliran sungai.',
+      'Waspadai retakan tanah baru, air keruh, atau gemuruh dari arah bukit.',
+      'Pindah ke tempat yang datar dan stabil, jauh dari tebing.',
     ],
-    officialNote: 'Sumber: MAGMA Indonesia, PVMBG. Ini bukan prediksi lokasi/waktu longsor.',
+    officialNote: 'Sumber: MAGMA Indonesia, PVMBG. Ini bukan prediksi lokasi atau waktu longsor.',
   },
 };
 
@@ -284,7 +286,10 @@ export function buildChecklist(
         id: 'gn_siaga_awas',
         tier: 'tas_siaga_72_jam',
         label: 'Siapkan diri mengungsi, tunggu arahan resmi Pemda/BPBD',
-        reasonTag: `Status resmi PVMBG: ${snapshot.nearestVolcano.statusLabel} (Permen ESDM 15/2011)`,
+        reasonTag:
+          snapshot.mode === 'simulation'
+            ? `Latihan (data fiktif): ${snapshot.nearestVolcano.statusLabel}`
+            : `Status resmi PVMBG: ${snapshot.nearestVolcano.statusLabel} (Permen ESDM 15/2011)`,
       });
     }
   }
@@ -305,7 +310,7 @@ export function buildChecklist(
     pushUnique(items, {
       id: 'ts_tas_ringan',
       tier: 'tas_siaga_72_jam',
-      label: 'Tas jinjing ultra-ringan siap lari ke tempat tinggi',
+      label: 'Tas jinjing ringan, siap dibawa lari ke tempat tinggi',
       reasonTag: 'Potensi tsunami di sekitar lokasi rumah',
     });
   }
@@ -457,16 +462,16 @@ export interface ReferenceLocation {
 
 /** Real reference points for the map's "contoh lokasi" quick-pick. */
 export const REFERENCE_LOCATIONS: ReferenceLocation[] = [
-  { id: 'gunung-marapi', label: 'Sekitar Gunung Marapi, Sumatra Barat', hazardHint: 'gunung_api', lat: -0.3797, lng: 100.4733 },
-  { id: 'zona-longsor-banjarnegara', label: 'Zona rawan gerakan tanah, Banjarnegara, Jawa Tengah', hazardHint: 'longsor', lat: -7.3914, lng: 109.6911 },
-  { id: 'pesisir-padang', label: 'Pesisir Kota Padang, Sumatra Barat (potensi tsunami)', hazardHint: 'tsunami', lat: -0.9471, lng: 100.4172 },
+  { id: 'gunung-marapi', label: 'Contoh: Sekitar Gunung Marapi, Sumatra Barat', hazardHint: 'gunung_api', lat: -0.3797, lng: 100.4733 },
+  { id: 'zona-longsor-banjarnegara', label: 'Contoh: Banjarnegara, Jawa Tengah', hazardHint: 'longsor', lat: -7.3914, lng: 109.6911 },
+  { id: 'pesisir-padang', label: 'Contoh: Pesisir Kota Padang, Sumatra Barat', hazardHint: 'tsunami', lat: -0.9471, lng: 100.4172 },
 ];
 
 /** Fictional-only drill scenario. Never a real place/volcano name. */
 export const SIMULATION_SCENARIO = {
   id: 'simulasi-gunung-contoh',
-  label: 'Gunung Contoh (Simulasi Latihan — Fiktif)',
-  bannerText: 'SIMULASI LATIHAN — BUKAN KONDISI NYATA (DATA FIKTIF)',
+  label: 'Gunung Contoh (Simulasi Latihan, Fiktif)',
+  bannerText: 'SIMULASI LATIHAN: BUKAN KONDISI NYATA (DATA FIKTIF)',
   hazardHint: 'gunung_api' as HazardType,
 };
 
@@ -479,7 +484,7 @@ export function buildSimulationSnapshot(): OfficialHazardSnapshot {
       fetchedAt: nowIso,
       isStale: false,
       failed: false,
-      volcano: { namobj: SIMULATION_SCENARIO.label, indga: '2', remark: 'KRB II (Simulasi) — data latihan, bukan data resmi.' },
+      volcano: { namobj: SIMULATION_SCENARIO.label, indga: '2', remark: 'Data latihan, bukan data resmi.' },
       groundMovement: null,
       earthquake: null,
       tsunami: null,
@@ -489,7 +494,7 @@ export function buildSimulationSnapshot(): OfficialHazardSnapshot {
       name: SIMULATION_SCENARIO.label,
       distanceKm: 5,
       statusLevel: 3,
-      statusLabel: 'Level III (Siaga) — Simulasi',
+      statusLabel: 'Level III (Siaga), simulasi',
       recommendation: 'Latihan: ikuti aksi 60 detik dan siapkan Tas Siaga. Ini bukan status PVMBG yang sesungguhnya.',
       updatedAtWib: nowIso,
     },

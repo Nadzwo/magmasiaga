@@ -1,16 +1,16 @@
-# SIGANA — single-stage, open-source runtime only. No proprietary base images.
+# SIGANA: multi-stage build, open-source runtime only. No proprietary base images.
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package.json ./
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 EXPOSE 3000
 CMD ["node", "dist/server/index.js"]

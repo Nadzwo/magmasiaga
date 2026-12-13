@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { emptyFamilyProfile, packTriageQr, parseTriageQr } from '../../../shared/preparedness';
 import { Hero } from './Chrome';
-import { addPoskoCard, loadPosko, newCardId, poskoTotals, savePosko, type PoskoState } from '../store/localStore';
+import { addPoskoCard, loadPosko, newCardId, poskoTotals, removePoskoCard, savePosko, type PoskoState } from '../store/localStore';
 
 interface DetectedBarcode {
   rawValue: string;
@@ -41,10 +41,17 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
   const [scanning, setScanning] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mountedRef = useRef(true);
   const Detector = getDetector();
 
   useEffect(() => savePosko(state), [state]);
-  useEffect(() => () => stopScan(), []);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopScan();
+    };
+  }, []);
 
   function submit(text: string) {
     const parsed = parseTriageQr(text.trim());
@@ -54,13 +61,16 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
     }
     const r = addPoskoCard(state, parsed.payload);
     if (!r.added) {
-      setMsg({ kind: 'err', text: `Kartu ${parsed.payload.cardId} sudah tercatat — tidak dihitung dua kali.` });
+      setMsg({ kind: 'err', text: `Kartu ${parsed.payload.cardId} sudah tercatat, tidak dihitung dua kali.` });
       return;
     }
     setState(r.state);
     setInput('');
     setMsg({ kind: 'ok', text: `Kartu ${parsed.payload.cardId} tercatat: ${parsed.payload.total} jiwa.` });
   }
+  // The scan loop outlives renders, so it must call the newest submit().
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
 
   function stopScan() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -69,36 +79,62 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
   }
 
   async function startScan() {
-    if (!Detector) return;
+    if (!Detector || streamRef.current) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (!mountedRef.current || streamRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       setScanning(true);
-      const detector = new Detector({ formats: ['qr_code'] });
-      requestAnimationFrame(async function loop() {
-        const v = videoRef.current;
-        if (!streamRef.current || !v) return;
-        if (v.srcObject !== stream) {
-          v.srcObject = stream;
-          await v.play().catch(() => undefined);
-        }
-        try {
-          const codes = await detector.detect(v);
-          const first = codes[0];
-          if (first) {
-            stopScan();
-            submit(first.rawValue);
-            return;
-          }
-        } catch {
-          /* frame not ready */
-        }
-        setTimeout(() => requestAnimationFrame(loop), 300);
-      });
     } catch {
       setMsg({ kind: 'err', text: 'Kamera tidak bisa dibuka. Tempel kode teks secara manual.' });
-      stopScan();
     }
+  }
+
+  // Runs after React has mounted the <video>, so the loop can never start without it.
+  useEffect(() => {
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!scanning || !Detector || !video || !stream) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    let detector: BarcodeDetectorLike;
+    try {
+      detector = new Detector({ formats: ['qr_code'] });
+    } catch {
+      setMsg({ kind: 'err', text: 'Pemindai QR tidak didukung. Tempel kode teks secara manual.' });
+      stopScan();
+      return;
+    }
+    video.srcObject = stream;
+    void video.play().catch(() => undefined);
+    const tick = async () => {
+      try {
+        const first = (await detector.detect(video))[0];
+        if (cancelled) return;
+        if (first) {
+          stopScan();
+          submitRef.current(first.rawValue);
+          return;
+        }
+      } catch {
+        /* frame not ready */
+      }
+      if (!cancelled) timer = window.setTimeout(tick, 300);
+    };
+    void tick();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [scanning]);
+
+  function removeCard(cardId: string) {
+    if (!window.confirm(`Hapus kartu ${cardId} dari rekap?`)) return;
+    setState((current) => removePoskoCard(current, cardId));
+    setMsg({ kind: 'ok', text: `Kartu ${cardId} dihapus dari rekap.` });
   }
 
   function reset() {
@@ -111,12 +147,12 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
   const t = poskoTotals(state);
 
   return (
-    <main className="app">
+    <div className="app">
       <Hero tagline="Posko: rekap kebutuhan keluarga">
         <button type="button" className="btn btn--ghost hero__action" onClick={onBack}>Kembali ke halaman warga</button>
       </Hero>
 
-      <section className="tab">
+      <main className="tab">
         <h2>Catat Kartu Darurat Keluarga</h2>
         <p className="hint">Tanpa akun, tanpa internet. Data rekap hanya tersimpan di perangkat ini.</p>
 
@@ -127,10 +163,10 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
         <div className="row wrap">
           <button type="button" className="btn" onClick={() => submit(input)} disabled={!input.trim()}>Catat kartu</button>
           <button type="button" className="btn btn--ghost" onClick={() => setInput(sampleCode())}>Isi contoh kartu (fiktif)</button>
-          {Detector && !scanning && <button type="button" className="btn btn--ghost" onClick={startScan}>📷 Pindai QR</button>}
+          {Detector && !scanning && <button type="button" className="btn btn--ghost" onClick={startScan}>Pindai QR</button>}
           {scanning && <button type="button" className="btn btn--ghost" onClick={stopScan}>Hentikan kamera</button>}
         </div>
-        {!Detector && <p className="muted small">Pemindai QR bawaan tidak tersedia di peramban ini — gunakan kamera HP untuk membaca QR lalu tempel kodenya.</p>}
+        {!Detector && <p className="muted small">Pemindai QR bawaan tidak tersedia di peramban ini. Gunakan kamera HP untuk membaca QR lalu tempel kodenya.</p>}
         {scanning && <video ref={videoRef} className="scanner" muted playsInline />}
         {msg && <p className={msg.kind === 'ok' ? 'ok' : 'error'} role="status">{msg.text}</p>}
 
@@ -164,23 +200,29 @@ export function PoskoPage({ onBack }: { onBack: () => void }) {
                 <tbody>
                   {state.cards.map((c) => (
                     <tr key={c.cardId}>
-                      <td>{c.cardId}</td>
-                      <td>{c.wilayah || '—'}</td>
+                      <td>
+                        {c.cardId}
+                        <br />
+                        <button type="button" className="btn btn--ghost btn--small" aria-label={`Hapus kartu ${c.cardId}`} onClick={() => removeCard(c.cardId)}>
+                          Hapus
+                        </button>
+                      </td>
+                      <td>{c.wilayah || '-'}</td>
                       <td>{c.total}</td>
-                      <td>{[c.bayi && `${c.bayi} bayi`, c.balita && `${c.balita} balita`, c.lansia && `${c.lansia} lansia`, c.hamilMenyusui && `${c.hamilMenyusui} hamil/menyusui`, c.disabilitas && `${c.disabilitas} disabilitas`].filter(Boolean).join(', ') || '—'}</td>
-                      <td>{c.kontak || '—'}</td>
-                      <td>{c.medis !== '-' ? c.medis : '—'}</td>
+                      <td>{[c.bayi && `${c.bayi} bayi`, c.balita && `${c.balita} balita`, c.lansia && `${c.lansia} lansia`, c.hamilMenyusui && `${c.hamilMenyusui} hamil/menyusui`, c.disabilitas && `${c.disabilitas} disabilitas`].filter(Boolean).join(', ') || '-'}</td>
+                      <td>{c.kontak || '-'}</td>
+                      <td>{c.medis !== '-' ? c.medis : '-'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <button type="button" className="btn btn--danger" onClick={reset}>Reset rekap posko</button>
+            <button type="button" className="btn btn--danger" onClick={reset}>Hapus rekap posko</button>
           </>
         )}
         <p className="muted small">SIGANA bukan kanal resmi PVMBG/BNPB. Rekap ini alat bantu pencatatan relawan.</p>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }
 

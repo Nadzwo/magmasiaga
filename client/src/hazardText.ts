@@ -2,8 +2,9 @@
 // ("never say Aman", null ≠ failure, KRB ≠ activity level) are enforced once.
 import type { MyLocationFacts, OfficialHazardSnapshot } from '../../shared/preparedness';
 
-export const NOT_MAPPED_TEXT = 'Tidak termasuk zona terpetakan — bukan jaminan bebas bahaya';
-export const CHECK_FAILED_TEXT = 'Gagal memeriksa data MAGMA untuk titik ini — coba lagi saat online';
+export const NOT_MAPPED_TEXT = 'Tidak termasuk zona terpetakan. Ini bukan jaminan bebas bahaya';
+export const CHECK_FAILED_TEXT = 'Gagal memeriksa data MAGMA untuk titik ini. Coba lagi saat online';
+export const NOT_SIMULATED_TEXT = 'Tidak disimulasikan';
 
 export interface HazardRow {
   key: 'gunung_api' | 'longsor' | 'gempa' | 'tsunami';
@@ -12,31 +13,31 @@ export interface HazardRow {
   mapped: boolean;
 }
 
-export function hazardRows(my: MyLocationFacts): HazardRow[] {
-  const fallback = my.failed ? CHECK_FAILED_TEXT : NOT_MAPPED_TEXT;
+export function hazardRows(my: MyLocationFacts, simulated = false): HazardRow[] {
+  const fallback = simulated ? NOT_SIMULATED_TEXT : my.failed ? CHECK_FAILED_TEXT : NOT_MAPPED_TEXT;
   return [
     {
       key: 'gunung_api',
       title: 'Kawasan Rawan Bencana Gunung Api',
-      value: my.volcano ? `KRB ${my.volcano.indga}${my.volcano.namobj ? ` — ${my.volcano.namobj}` : ''}${my.volcano.remark ? ` (${my.volcano.remark})` : ''}` : fallback,
+      value: my.volcano ? `KRB ${my.volcano.indga}${my.volcano.namobj ? `: ${my.volcano.namobj}` : ''}${my.volcano.remark ? ` (${my.volcano.remark})` : ''}` : fallback,
       mapped: my.volcano != null,
     },
     {
       key: 'longsor',
       title: 'Zona Kerentanan Gerakan Tanah',
-      value: my.groundMovement ? [my.groundMovement.zona, my.groundMovement.unsur, my.groundMovement.wilayah].filter(Boolean).join(' — ') : fallback,
+      value: my.groundMovement ? [my.groundMovement.zona, my.groundMovement.unsur, my.groundMovement.wilayah].filter(Boolean).join(', ') : fallback,
       mapped: my.groundMovement != null,
     },
     {
       key: 'gempa',
       title: 'Kawasan Rawan Gempa Bumi',
-      value: my.earthquake ? [my.earthquake.kelas, my.earthquake.namobj].filter(Boolean).join(' — ') : fallback,
+      value: my.earthquake ? [my.earthquake.kelas, my.earthquake.namobj].filter(Boolean).join(', ') : fallback,
       mapped: my.earthquake != null,
     },
     {
       key: 'tsunami',
       title: 'Kawasan Rawan Tsunami',
-      value: my.tsunami ? [my.tsunami.unsur, my.tsunami.wilayah, my.tsunami.tahun ? `(${my.tsunami.tahun})` : ''].filter(Boolean).join(' — ') : fallback,
+      value: my.tsunami ? [my.tsunami.unsur, my.tsunami.wilayah].filter(Boolean).join(', ') + (my.tsunami.tahun ? ` (${my.tsunami.tahun})` : '') : fallback,
       mapped: my.tsunami != null,
     },
   ];

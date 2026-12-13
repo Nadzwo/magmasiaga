@@ -173,6 +173,32 @@ export function addPoskoCard(state: PoskoState, card: TriageQrPayload): AddCardR
   return { added: true, state: { ...state, cards: [...state.cards, card] } };
 }
 
+export function removePoskoCard(state: PoskoState, cardId: string): PoskoState {
+  return { ...state, cards: state.cards.filter((c) => c.cardId !== cardId) };
+}
+
+export type CountKey = 'householdCount' | 'infants' | 'toddlers' | 'elderly' | 'pregnantOrNursing' | 'disabilities';
+
+/** Age groups cannot overlap each other; pregnancy and disability can overlap with them. */
+const AGE_GROUPS = ['infants', 'toddlers', 'elderly'] as const;
+
+/**
+ * Keeps head counts consistent: no group is larger than the household, and the
+ * age groups together never exceed it. The edited field gives way first.
+ */
+export function setCount(profile: FamilyProfile, key: CountKey, value: number): FamilyProfile {
+  const next = { ...profile, [key]: Math.min(50, Math.max(0, Math.trunc(value) || 0)) };
+  next.householdCount = Math.max(1, next.householdCount);
+  let room = next.householdCount;
+  for (const age of [...AGE_GROUPS.filter((g) => g !== key), ...AGE_GROUPS.filter((g) => g === key)]) {
+    next[age] = Math.min(next[age], room);
+    room -= next[age];
+  }
+  next.pregnantOrNursing = Math.min(next.pregnantOrNursing, next.householdCount);
+  next.disabilities = Math.min(next.disabilities, next.householdCount);
+  return next;
+}
+
 export interface PoskoTotals {
   keluarga: number;
   jiwa: number;

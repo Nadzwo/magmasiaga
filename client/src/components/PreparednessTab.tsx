@@ -9,17 +9,52 @@ import {
   type HazardType,
   type OfficialHazardSnapshot,
 } from '../../../shared/preparedness';
+import { telHref } from '../rules';
+import { setCount, type CountKey } from '../store/localStore';
+import { AttributionStrip } from './AttributionStrip';
 
 const DOC_OPTIONS = ['KTP', 'Kartu Keluarga', 'Akta lahir', 'Ijazah', 'Buku nikah', 'Kartu BPJS/KIS', 'Sertifikat tanah/rumah', 'Buku KIA'];
 
-const COUNT_FIELDS: Array<{ key: keyof Pick<FamilyProfile, 'householdCount' | 'infants' | 'toddlers' | 'elderly' | 'pregnantOrNursing' | 'disabilities'>; label: string; min: number }> = [
-  { key: 'householdCount', label: 'Jumlah anggota keluarga', min: 1 },
-  { key: 'infants', label: 'Bayi (0–1 th)', min: 0 },
-  { key: 'toddlers', label: 'Balita (1–5 th)', min: 0 },
-  { key: 'elderly', label: 'Lansia', min: 0 },
-  { key: 'pregnantOrNursing', label: 'Ibu hamil/menyusui', min: 0 },
-  { key: 'disabilities', label: 'Penyandang disabilitas', min: 0 },
+const COUNT_FIELDS: Array<{ key: CountKey; label: string }> = [
+  { key: 'householdCount', label: 'Jumlah anggota keluarga' },
+  { key: 'infants', label: 'Bayi (0–1 th)' },
+  { key: 'toddlers', label: 'Balita (1–5 th)' },
+  { key: 'elderly', label: 'Lansia' },
+  { key: 'pregnantOrNursing', label: 'Ibu hamil/menyusui' },
+  { key: 'disabilities', label: 'Penyandang disabilitas' },
 ];
+
+/** A contact with a phone number in it can be tapped to call. */
+export function ContactText({ value }: { value: string }) {
+  const href = telHref(value);
+  return href ? (
+    <a className="tel" href={href}>
+      {value}
+    </a>
+  ) : (
+    <>{value}</>
+  );
+}
+
+function Stepper({ profile, field, label, onChange }: { profile: FamilyProfile; field: CountKey; label: string; onChange: (p: FamilyProfile) => void }) {
+  const value = profile[field];
+  const down = setCount(profile, field, value - 1);
+  const up = setCount(profile, field, value + 1);
+  return (
+    <div className="field" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="stepper">
+        <button type="button" aria-label={`Kurangi ${label}`} disabled={down[field] >= value} onClick={() => onChange(down)}>
+          −
+        </button>
+        <output aria-live="polite">{value}</output>
+        <button type="button" aria-label={`Tambah ${label}`} disabled={up[field] <= value} onClick={() => onChange(up)}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------------------
 
@@ -83,17 +118,17 @@ export function FamilyCard({ profile, cardId }: { profile: FamilyProfile; cardId
           <dt>Jumlah jiwa</dt>
           <dd>{profile.householdCount}</dd>
           <dt>Kelompok rentan</dt>
-          <dd>{vulnerable.length ? vulnerable.join(', ') : '—'}</dd>
+          <dd>{vulnerable.length ? vulnerable.join(', ') : '-'}</dd>
           <dt>Wilayah</dt>
-          <dd>{profile.regionLabel || '—'}</dd>
+          <dd>{profile.regionLabel || '-'}</dd>
           <dt>Kontak darurat</dt>
-          <dd>{profile.emergencyContact || '—'}</dd>
+          <dd>{profile.emergencyContact ? <ContactText value={profile.emergencyContact} /> : '-'}</dd>
           <dt>Titik kumpul</dt>
-          <dd>{profile.meetingPoint || '—'}</dd>
+          <dd>{profile.meetingPoint || '-'}</dd>
           {profile.includeMedicalInQr && (
             <>
               <dt>Obat/alergi</dt>
-              <dd>{profile.routineMedsAndAllergies || '—'}</dd>
+              <dd>{profile.routineMedsAndAllergies || '-'}</dd>
             </>
           )}
         </dl>
@@ -101,7 +136,7 @@ export function FamilyCard({ profile, cardId }: { profile: FamilyProfile; cardId
       {code && (
         <div className="family-card__code">
           <code>{code}</code>
-          <button type="button" className="btn btn--small no-print" onClick={copy}>{copied ? 'Tersalin ✓' : 'Salin kode teks'}</button>
+          <button type="button" className="btn btn--small no-print" onClick={copy}>{copied ? 'Tersalin' : 'Salin kode teks'}</button>
         </div>
       )}
       <p className="muted small">Tunjukkan QR atau kode teks ini ke relawan/petugas di posko (halaman /posko, bisa tanpa internet).</p>
@@ -119,9 +154,10 @@ interface Props {
   checkedIds: string[];
   onProfileChange: (p: FamilyProfile) => void;
   onToggleItem: (id: string) => void;
+  onEditProfile: () => void;
 }
 
-export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, onProfileChange, onToggleItem }: Props) {
+export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, onProfileChange, onToggleItem, onEditProfile }: Props) {
   const [guide, setGuide] = useState<HazardType>('gempa');
   const items = useMemo(() => (snapshot ? buildChecklist(snapshot, profile) : null), [snapshot, profile]);
 
@@ -133,10 +169,13 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
         <h2 id="tab3-title">Kartu Darurat Keluarga</h2>
         <label className="switch">
           <input type="checkbox" checked={profile.includeMedicalInQr} onChange={(e) => set('includeMedicalInQr', e.target.checked)} />
-          Sertakan catatan obat & alergi di kartu (data kesehatan — aktifkan hanya bila setuju dibaca petugas)
+          Sertakan catatan obat & alergi di kartu (data kesehatan: aktifkan hanya bila setuju dibaca petugas)
         </label>
         <FamilyCard profile={profile} cardId={cardId} />
-        <button type="button" className="btn no-print" onClick={() => window.print()}>🖨️ Cetak / simpan PDF</button>
+        <div className="row wrap no-print">
+          <button type="button" className="btn" onClick={onEditProfile}>Isi atau ubah profil keluarga</button>
+          <button type="button" className="btn btn--ghost" onClick={() => window.print()}>Cetak / simpan PDF</button>
+        </div>
       </section>
     );
   }
@@ -162,26 +201,14 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
       </div>
       <p className="hint">Profil keluarga tersimpan hanya di HP ini, tidak dikirim ke server.</p>
 
-      <fieldset className="card">
+      <fieldset id="profil" className="card">
         <legend>Anggota keluarga</legend>
         <div className="grid grid--fields">
           {COUNT_FIELDS.map((f) => (
-            <label key={f.key} className="field">
-              <span>{f.label}</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={f.min}
-                max={50}
-                value={profile[f.key]}
-                onChange={(e) => {
-                  const n = Math.min(50, Math.max(f.min, Math.trunc(Number(e.target.value) || 0)));
-                  set(f.key, n);
-                }}
-              />
-            </label>
+            <Stepper key={f.key} profile={profile} field={f.key} label={f.label} onChange={onProfileChange} />
           ))}
         </div>
+        <p className="muted small">Kelompok rentan tidak bisa melebihi jumlah anggota keluarga. Naikkan jumlah anggota lebih dulu.</p>
         <label className="field">
           <span>Obat rutin & alergi (opsional)</span>
           <textarea maxLength={300} rows={2} value={profile.routineMedsAndAllergies} onChange={(e) => set('routineMedsAndAllergies', e.target.value)} placeholder="cth. Amlodipine 5 mg pagi; alergi penisilin" />
@@ -222,11 +249,11 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
       ) : (
         <>
           <div className="card">
-            <h4>⚡ Ambil cepat (&lt; 60 detik)</h4>
+            <h3 className="card__title">Ambil cepat (&lt; 60 detik)</h3>
             <Checklist items={quick} checkedIds={checkedIds} onToggle={onToggleItem} />
           </div>
           <div className="card">
-            <h4>🎒 Tas Siaga 3 × 24 jam</h4>
+            <h3 className="card__title">Tas Siaga 3 × 24 jam</h3>
             <Checklist items={bag} checkedIds={checkedIds} onToggle={onToggleItem} />
           </div>
           <p className="muted small">Dasar daftar: panduan kesiapsiagaan BNPB (Tas Siaga Bencana) & Permen ESDM 15/2011. Alasan tiap barang ditulis di bawahnya.</p>
@@ -237,7 +264,7 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
       <div className="row wrap" role="tablist">
         {(Object.keys(ACTION_GUIDES) as HazardType[]).map((h) => (
           <button key={h} type="button" role="tab" aria-selected={guide === h} className={`chip ${guide === h ? 'chip--on' : ''}`} onClick={() => setGuide(h)}>
-            {ACTION_GUIDES[h].title.split(' — ')[0]}
+            {ACTION_GUIDES[h].title.split(': ')[0]}
           </button>
         ))}
       </div>
@@ -250,6 +277,8 @@ export function PreparednessTab({ view, profile, cardId, snapshot, checkedIds, o
         </ol>
         <p className="muted small">{ACTION_GUIDES[guide].officialNote}</p>
       </div>
+
+      <AttributionStrip snapshot={snapshot} compact />
     </section>
   );
 }

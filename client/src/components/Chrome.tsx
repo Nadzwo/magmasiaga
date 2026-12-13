@@ -2,6 +2,7 @@
 // and the thumb-reach bottom navigation. No government logos.
 import type { ReactNode } from 'react';
 import type { OfficialHazardSnapshot } from '../../../shared/preparedness';
+import { isSnapshotOld } from '../rules';
 
 export type Tab = 'peta' | 'siaga' | 'kartu';
 
@@ -23,11 +24,11 @@ export function Hero({ tagline, children }: { tagline: string; children?: ReactN
 }
 
 /** Shown only when MAGMA reports a nearby volcano; absence is never rendered as "safe". */
-export function VolcanoStatus({ snapshot, offline }: { snapshot: OfficialHazardSnapshot; offline: boolean }) {
+export function VolcanoStatus({ snapshot, offline, now }: { snapshot: OfficialHazardSnapshot; offline: boolean; now: number }) {
   const volcano = snapshot.nearestVolcano;
   if (!volcano) return null;
   const isSim = snapshot.mode === 'simulation';
-  const stale = !isSim && (offline || snapshot.feedMeta.isStale || snapshot.feedMeta.isOlderThan30m);
+  const stale = !isSim && (offline || snapshot.feedMeta.isStale || isSnapshotOld(snapshot, now));
   return (
     <section className="status-card" aria-label="Status gunung api terdekat">
       <p className="status-card__name">
@@ -41,7 +42,7 @@ export function VolcanoStatus({ snapshot, offline }: { snapshot: OfficialHazardS
         <span />
       </div>
       <p className="status-card__source">
-        {isSim ? 'Simulasi latihan — data fiktif' : `MAGMA Indonesia, PVMBG, diperbarui ${snapshot.feedMeta.fetchedAtWib}`}
+        {isSim ? 'Simulasi latihan, data fiktif' : `MAGMA Indonesia, PVMBG, diperbarui ${snapshot.feedMeta.fetchedAtWib}`}
       </p>
       {stale && <p className="status-card__stale">Data tersimpan atau belum diperbarui. Cek kanal resmi.</p>}
     </section>
@@ -71,17 +72,18 @@ interface NavProps {
   onTab: (t: Tab) => void;
   onEmergency: () => void;
   onPosko: () => void;
+  inert?: boolean;
 }
 
-export function BottomNav({ tab, onTab, onEmergency, onPosko }: NavProps) {
+export function BottomNav({ tab, onTab, onEmergency, onPosko, inert }: NavProps) {
   return (
-    <nav className="bottomnav no-print" aria-label="Menu utama">
+    <nav className="bottomnav no-print" aria-label="Menu utama" inert={inert}>
       <div className="bottomnav__inner">
         <NavButton icon="peta" label="Peta" active={tab === 'peta'} onClick={() => onTab('peta')} />
         <NavButton icon="siaga" label="Tas Siaga" active={tab === 'siaga'} onClick={() => onTab('siaga')} />
-        <button type="button" className="sos" onClick={onEmergency} aria-label="Mode Darurat, tetap jalan tanpa internet">
-          <b>SOS</b>
-          darurat
+        <button type="button" className="sos" onClick={onEmergency} aria-label="Darurat panduan: tetap jalan tanpa internet, tidak menghubungi petugas">
+          <b>DARURAT</b>
+          panduan
         </button>
         <NavButton icon="kartu" label="Kartu" active={tab === 'kartu'} onClick={() => onTab('kartu')} />
         <NavButton icon="posko" label="Posko" onClick={onPosko} />
