@@ -77,6 +77,9 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 }
 
 /** Strips ALL HTML from MAGMA text, decoding entities, collapsing whitespace. */
+/** Safety cap only: official hazard texts must reach the reader whole. */
+const OFFICIAL_TEXT_MAX = 5000;
+
 export function cleanText(value: unknown, maxLen = 2000): string {
   if (value == null) return '';
   const raw = Array.isArray(value) ? value.map((v) => String(v)).join('\n') : String(value);
@@ -88,7 +91,10 @@ export function cleanText(value: unknown, maxLen = 2000): string {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
-  return decoded.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, maxLen);
+  const text = decoded.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (text.length <= maxLen) return text;
+  // Never cut mid-word, and always show that something was left out.
+  return `${text.slice(0, maxLen - 1).replace(/\s+\S*$/, '')}\u2026`;
 }
 
 /** Only allow links back to official MAGMA/ESDM pages. */
@@ -231,7 +237,7 @@ export function normaliseVolcanoes(listJson: unknown, varJson: unknown): Volcano
       lng,
       statusLevel: level,
       statusLabel: statusLabel(level),
-      recommendation: cleanText(laporan?.rekomendasi, 1500),
+      recommendation: cleanText(laporan?.rekomendasi, OFFICIAL_TEXT_MAX),
       updatedAtWib: cleanText(laporan?.tanggal, 20),
       url: safeOfficialUrl(report?.url ?? v.url),
     });
@@ -256,7 +262,7 @@ export function normaliseEarthquakes(json: unknown): EarthquakeRecord[] {
       depthKm: num(e.kedalaman) ?? 0,
       intensity: cleanText(e.intensitas, 60) || null,
       tsunamiPotential: e.berpotensi_tsunami === true || e.berpotensi_tsunami === 'true' || e.berpotensi_tsunami === 1,
-      recommendation: cleanText(e.rekomendasi, 1500),
+      recommendation: cleanText(e.rekomendasi, OFFICIAL_TEXT_MAX),
       updatedAtWib: localTimeLabel(e.local_datetime, e.time_zone, e.date),
       url: safeOfficialUrl(e.url),
     });
@@ -277,9 +283,9 @@ export function normaliseGroundMovements(json: unknown): GroundMovementRecord[] 
       title: cleanText(g.judul, 200),
       lat,
       lng,
-      vulnerability: cleanText(g.kerentanan, 200),
+      vulnerability: cleanText(g.kerentanan, OFFICIAL_TEXT_MAX),
       excerpt: cleanText(g.deskripsi, 300),
-      recommendation: cleanText(g.rekomendasi, 300),
+      recommendation: cleanText(g.rekomendasi, OFFICIAL_TEXT_MAX),
       updatedAtWib: localTimeLabel(g.local_datetime, g.time_zone, g.updated_at),
       url: safeOfficialUrl(g.url),
     });
@@ -304,10 +310,10 @@ export function normaliseMyLocation(json: unknown): {
   return {
     provinsi: cleanText(d?.provinsi, 80) || null,
     kabKota: cleanText(d?.kab_kota, 80) || null,
-    volcano: v ? { namobj: cleanText(v.namobj, 120), indga: cleanText(v.indga, 10), remark: cleanText(v.remark, 500) || null } : null,
-    groundMovement: g ? { unsur: cleanText(g.unsur, 120), wilayah: cleanText(g.wilayah, 120), zona: cleanText(g.zona, 120) } : null,
-    earthquake: e ? { kelas: cleanText(e.kelas, 120), namobj: cleanText(e.namobj, 120) } : null,
-    tsunami: t ? { unsur: cleanText(t.unsur, 120), wilayah: cleanText(t.wilayah, 120), tahun: num(t.tahun) ?? 0 } : null,
+    volcano: v ? { namobj: cleanText(v.namobj, OFFICIAL_TEXT_MAX), indga: cleanText(v.indga, 10), remark: cleanText(v.remark, OFFICIAL_TEXT_MAX) || null } : null,
+    groundMovement: g ? { unsur: cleanText(g.unsur, OFFICIAL_TEXT_MAX), wilayah: cleanText(g.wilayah, OFFICIAL_TEXT_MAX), zona: cleanText(g.zona, OFFICIAL_TEXT_MAX) } : null,
+    earthquake: e ? { kelas: cleanText(e.kelas, OFFICIAL_TEXT_MAX), namobj: cleanText(e.namobj, OFFICIAL_TEXT_MAX) } : null,
+    tsunami: t ? { unsur: cleanText(t.unsur, OFFICIAL_TEXT_MAX), wilayah: cleanText(t.wilayah, OFFICIAL_TEXT_MAX), tahun: num(t.tahun) ?? 0 } : null,
   };
 }
 

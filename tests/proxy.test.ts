@@ -10,6 +10,8 @@ import {
   safeOfficialUrl,
   haversineKm,
   normaliseVolcanoes,
+  normaliseMyLocation,
+  normaliseGroundMovements,
   LOGIN_COOLDOWN_MS,
   TTL_DYNAMIC_MS,
   type FetchLike,
@@ -133,6 +135,22 @@ describe('sanitasi HTML & URL', () => {
     const d = haversineKm(-6.2, 106.816, -6.917, 107.619);
     expect(d).toBeGreaterThan(110);
     expect(d).toBeLessThan(130);
+  });
+});
+
+describe('teks resmi tidak terpotong', () => {
+  const panjang = `${'Warga di lereng agar waspada terhadap gerakan tanah susulan. '.repeat(30)}Selesai.`;
+
+  it('teks kawasan rawan di titik rumah dan rekomendasi tetap utuh', () => {
+    const lokasi = normaliseMyLocation({ data: { earthquake: { kelas: 'Tinggi', namobj: panjang } } });
+    expect(lokasi.earthquake?.namobj).toBe(panjang);
+    const [gerakan] = normaliseGroundMovements([{ ...GROUND[0], kerentanan: panjang, rekomendasi: panjang }]);
+    expect(gerakan).toMatchObject({ vulnerability: panjang, recommendation: panjang });
+  });
+
+  it('cuplikan yang dipendekkan berhenti di batas kata dan diberi elipsis', () => {
+    expect(cleanText('lereng curam rawan longsor', 16)).toBe('lereng curam\u2026');
+    expect(cleanText('lereng curam', 16)).toBe('lereng curam');
   });
 });
 
